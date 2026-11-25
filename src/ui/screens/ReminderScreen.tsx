@@ -32,8 +32,8 @@ export function ReminderScreen() {
         </div>
       ) : (
         <div className="space-y-2">
-          <p className="font-semibold text-brand-dark">{r.sentVia ? '✓' : ''} {t.approvedNote}</p>
-          <Btn tone="primary" size="lg" className="w-full !bg-green hover:opacity-90" onClick={() => void s.reminderWhatsApp()}><MessageCircle size={20} />{t.sendWhatsApp}</Btn>
+          <p className="font-semibold text-ink">{r.sentVia ? '✓' : ''} {t.approvedNote}</p>
+          <Btn tone="primary" size="lg" className="w-full !bg-green !text-white hover:opacity-90" onClick={() => void s.reminderWhatsApp()}><MessageCircle size={20} />{t.sendWhatsApp}</Btn>
           {!b.phone && <p className="text-[13px] text-muted">{t.noPhone}</p>}
           <Btn size="lg" className="w-full" onClick={() => void s.reminderCall()} data-testid="sim-call"><Phone size={20} />{t.simulatedCall}</Btn>
           {r.sentVia && <Btn tone="ghost" className="w-full" onClick={() => s.goHome()}>{t.done}</Btn>}

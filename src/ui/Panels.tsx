@@ -9,7 +9,7 @@ const panel = 'rounded-2xl bg-card p-4 ring-1 ring-line';
 const smallBtn = 'inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-chip px-3 font-semibold text-ink ring-1 ring-line';
 
 /** Guided demo + clock controls. */
-export function DemoPanel() {
+export function DemoPanel({ onOpenDesign }: { onOpenDesign?(): void } = {}) {
   const s = useStore(); const st = useAppState(); const t = useT();
   const d = st.demo;
   const playing = d.running && !d.paused;
@@ -23,6 +23,11 @@ export function DemoPanel() {
         <div className="flex gap-2">
           <button type="button" onClick={() => void s.advanceDay()} className={smallBtn} data-testid="plus-day"><CalendarPlus size={16} />{t.plusDay}</button>
           <button type="button" onClick={() => void s.reset()} className={smallBtn}><RotateCcw size={16} />{t.reset}</button>
+          {onOpenDesign && (
+            <button type="button" onClick={onOpenDesign} className={`${smallBtn} !bg-kesar-soft !text-kesar-ink ring-kesar/40`} data-testid="open-design-system">
+              Design System
+            </button>
+          )}
         </div>
       </div>
       <div className="flex flex-wrap gap-2">

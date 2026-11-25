@@ -24,44 +24,44 @@ export function BuyerScreen({ id }: { id: string }) {
         <StatusBadge status={sum.status} />
       </div>
 
-      <section className="rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line">
-        <p className="text-[13px] font-semibold text-muted">{t.balance}</p>
-        <p className={`text-3xl font-bold tabular-nums ${sum.daysOverdue > 0 ? 'text-red' : ''}`}>{formatINR(sum.balance)}</p>
-        <p className="mt-1 text-sm text-muted">
+      <section className="rounded-2xl border border-line bg-card p-5 shadow-sm">
+        <p className="text-[13.5px] font-semibold text-muted uppercase tracking-wider">{t.balance}</p>
+        <p className={`text-[34px] font-bold tabular-nums tracking-tight leading-tight mt-0.5 ${sum.daysOverdue > 0 ? 'text-red' : 'text-ink'}`}>{formatINR(sum.balance)}</p>
+        <p className="mt-1.5 text-[14px] text-muted">
           {[sum.daysOverdue > 0 ? t.daysLate(sum.daysOverdue) : null, sum.openPromise ? t.promisedFor(shortDate(sum.openPromise.promisedDate, lang)) : null, sum.brokenPromises ? t.brokenN(sum.brokenPromises) : null].filter(Boolean).join(' · ')}
         </p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {sum.balance > 0 && <Btn tone="primary" onClick={() => void s.start('reminder', id)}><BellRing size={18} />{t.remind}</Btn>}
-          {sum.balance > 0 && <Btn tone="soft" onClick={() => void s.start('payment', id)}><IndianRupee size={18} />{t.payment}</Btn>}
-          <Btn onClick={() => void s.start('sale', id)}><Plus size={18} />{t.addSale}</Btn>
-          {sum.balance > 0 && <Btn onClick={() => void s.start('promise', id)}><CalendarPlus size={18} />{t.promise}</Btn>}
-          {sum.status === 'dispute-ready' && <Btn tone="danger" className="col-span-2" onClick={() => s.openDispute(id)}><FileText size={18} />{t.disputeFile}</Btn>}
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          {sum.balance > 0 && <Btn tone="primary" onClick={() => void s.start('reminder', id)}><BellRing size={17} />{t.remind}</Btn>}
+          {sum.balance > 0 && <Btn tone="secondary" onClick={() => void s.start('payment', id)}><IndianRupee size={17} />{t.payment}</Btn>}
+          <Btn onClick={() => void s.start('sale', id)}><Plus size={17} />{t.addSale}</Btn>
+          {sum.balance > 0 && <Btn onClick={() => void s.start('promise', id)}><CalendarPlus size={17} />{t.promise}</Btn>}
+          {sum.status === 'dispute-ready' && <Btn tone="danger" className="col-span-2" onClick={() => s.openDispute(id)}><FileText size={17} />{t.disputeFile}</Btn>}
         </div>
       </section>
 
-      <section className="rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line">
+      <section className="rounded-2xl border border-line bg-card p-4 shadow-sm">
         <label className="flex items-center justify-between gap-3 text-[15px]">
-          <span className="font-semibold">{t.reminderLang}</span>
-          <select value={b.preferredLang} onChange={e => s.setBuyerLang(id, e.target.value as Lang)} className="min-h-11 rounded-xl bg-paper px-3 ring-1 ring-line">
+          <span className="font-semibold text-ink">{t.reminderLang}</span>
+          <select value={b.preferredLang} onChange={e => s.setBuyerLang(id, e.target.value as Lang)} className="min-h-11 rounded-xl bg-paper px-3 ring-1 ring-line text-ink font-medium">
             {langs.map(([l, n]) => <option key={l} value={l}>{n}</option>)}
           </select>
         </label>
-        {b.phone && <p className="mt-2 text-sm text-muted">{t.phone}: +{b.phone}</p>}
+        {b.phone && <p className="mt-2 text-[14px] text-muted">{t.phone}: +{b.phone}</p>}
       </section>
 
       <section>
-        <h2 className="mb-2 text-[13px] font-semibold text-muted">{t.bills}</h2>
-        <div className="space-y-2">
-          {bills.length === 0 && <p className="text-sm text-muted">{t.nothingYet}</p>}
+        <h2 className="mb-2 text-[13.5px] font-bold uppercase tracking-wider text-muted">{t.bills}</h2>
+        <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm divide-y divide-line">
+          {bills.length === 0 && <p className="p-4 text-sm text-muted">{t.nothingYet}</p>}
           {bills.map(bill => {
             const bal = billBalance(bill, data.payments), st = billStatus(bill, data.payments, data.today);
             return (
-              <div key={bill.id} className="rounded-xl bg-card p-3 ring-1 ring-line" data-testid="bill-row">
+              <div key={bill.id} className="p-3.5 transition-colors hover:bg-chip/40" data-testid="bill-row">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-semibold">{bill.billNo}</span>
-                  <span className="font-bold tabular-nums">{formatINR(bill.amount)}</span>
+                  <span className="truncate font-bold text-ink text-[16px]">{bill.billNo}</span>
+                  <span className="font-bold tabular-nums text-ink text-[17px]">{formatINR(bill.amount)}</span>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13.5px] text-muted">
                   <StatusBadge status={st} />
                   <span>{fullDate(bill.date, lang)} → {t.dueDate}: {fullDate(bill.dueDate, lang)}</span>
                   {bal > 0 && bal < bill.amount && <span>· {t.balance}: {formatINR(bal)}</span>}
@@ -74,12 +74,12 @@ export function BuyerScreen({ id }: { id: string }) {
       </section>
 
       <section>
-        <h2 className="mb-2 text-[13px] font-semibold text-muted">{t.timeline}</h2>
-        <ol className="space-y-2">
+        <h2 className="mb-2 text-[13.5px] font-bold uppercase tracking-wider text-muted">{t.timeline}</h2>
+        <ol className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm divide-y divide-line">
           {ev.map((e, i) => (
-            <li key={i} className="flex gap-3 rounded-xl bg-card/70 p-3 ring-1 ring-line">
-              <span className="w-20 shrink-0 text-[13px] text-muted">{shortDate(e.date, lang)}</span>
-              <span className={`text-[15px] ${e.kind === 'promise-broken' ? 'font-semibold text-red' : ''}`}>
+            <li key={i} className="flex gap-3 p-3.5 transition-colors hover:bg-chip/40">
+              <span className="w-20 shrink-0 text-[13.5px] font-semibold text-muted">{shortDate(e.date, lang)}</span>
+              <span className={`text-[15px] leading-snug ${e.kind === 'promise-broken' ? 'font-semibold text-red' : e.kind === 'promise-kept' || e.kind === 'payment' ? 'font-semibold text-green' : 'text-ink'}`}>
                 {e.kind === 'bill' ? t.ev.bill(formatINR(e.amount!), e.detail!) : e.kind === 'payment' ? t.ev.payment(formatINR(e.amount!))
                   : e.kind === 'reminder' ? t.ev.reminder(t.channel[e.detail as 'whatsapp' | 'call']) : e.kind === 'promise' ? t.ev.promise(e.detail ?? '')
                   : t.ev[e.kind]}

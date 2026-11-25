@@ -67,9 +67,9 @@ type Filter = 'all' | 'late' | 'week' | 'promises' | 'today' | 'paid';
 function Tile({ label, value, tone, active, onClick, testid }: { label: string; value: string; tone?: 'late'; active: boolean; onClick(): void; testid: string }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active} data-testid={testid}
-      className={`flex min-h-[58px] min-w-0 flex-col rounded-xl px-2 py-2 text-left ${active ? 'bg-white/30 ring-2 ring-white' : 'bg-white/15'}`}>
-      <span className="whitespace-nowrap text-[11.5px] leading-tight text-white/90">{label}</span>
-      <span className={`mt-auto truncate pt-1 text-[15px] font-bold tabular-nums ${tone === 'late' ? 'text-red-soft' : 'text-white'}`}>{value}</span>
+      className={`flex min-h-[62px] min-w-0 flex-col justify-between rounded-xl p-2.5 text-left transition-all ${active ? 'bg-white/25 ring-2 ring-white shadow-inner' : 'bg-white/10 hover:bg-white/15'}`}>
+      <span className="whitespace-nowrap text-[12px] font-medium leading-tight text-white/85">{label}</span>
+      <span className={`truncate text-[16px] font-bold tabular-nums ${tone === 'late' ? 'text-red-soft font-extrabold' : 'text-white'}`}>{value}</span>
     </button>
   );
 }
@@ -79,13 +79,13 @@ function Hero({ filter, setFilter }: { filter: Filter; setFilter(f: Filter): voi
   const tot = totals(data), hs = homeStats(data);
   const pick = (f: Filter) => setFilter(filter === f ? 'all' : f);
   return (
-    <section className="hero rounded-[22px] p-4 text-white" data-testid="hero">
+    <section className="hero rounded-[24px] p-5 shadow-sm ring-1 ring-line" data-testid="hero">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[13px] text-white/85">{t.owedLabel}</p>
-        <p className="truncate text-[12.5px] text-white/75" data-testid="today">{shortDate(data.today, lang)}</p>
+        <p className="text-[13.5px] font-medium text-white/80">{t.owedLabel}</p>
+        <p className="truncate text-[13px] text-white/70" data-testid="today">{shortDate(data.today, lang)}</p>
       </div>
-      <p className="mt-0.5 text-[30px] font-bold leading-tight tabular-nums" data-testid="total-due">{formatINR(tot.due)}</p>
-      <div className="mt-3 grid grid-cols-3 gap-1.5">
+      <p className="mt-1 text-[34px] font-bold leading-tight tabular-nums tracking-tight" data-testid="total-due">{formatINR(tot.due)}</p>
+      <div className="mt-4 grid grid-cols-3 gap-2">
         <Tile label={t.statLate} value={formatINR(hs.late)} tone="late" active={filter === 'late'} onClick={() => pick('late')} testid="stat-late" />
         <Tile label={t.statWeek} value={formatINR(hs.thisWeek)} active={filter === 'week'} onClick={() => pick('week')} testid="stat-week" />
         <Tile label={t.statPromises} value={String(hs.promisesToday)} active={filter === 'today'} onClick={() => pick('today')} testid="stat-promises" />
@@ -108,9 +108,9 @@ function QuickActions() {
     <nav className="grid grid-cols-4 gap-2" aria-label={t.qMark} data-testid="quick-actions">
       {items.map(({ k, Icon, label, run }) => (
         <button key={k} type="button" onClick={run} data-testid={`quick-${k}`}
-          className="flex h-[72px] min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] bg-card px-1 ring-1 ring-line">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"><Icon size={19} /></span>
-          <span className="w-full whitespace-nowrap text-center text-[12.5px] font-semibold leading-none">{label}</span>
+          className="flex h-[76px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl bg-card p-1 shadow-sm ring-1 ring-line transition-all hover:bg-chip hover:shadow active:scale-[0.98]">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-chip text-ink"><Icon size={18} /></span>
+          <span className="w-full whitespace-nowrap text-center text-[13px] font-semibold leading-none text-ink">{label}</span>
         </button>
       ))}
     </nav>
@@ -121,11 +121,11 @@ function QuickActions() {
 
 type Kind = 'broken' | 'promise' | 'late' | 'soon' | 'paid';
 const KIND_STYLE: Record<Kind, { rail: string; chip: string }> = {
-  broken: { rail: 'bg-red', chip: 'bg-red-soft text-red' },
-  promise: { rail: 'bg-gold', chip: 'bg-gold-soft text-gold-ink' },
-  late: { rail: 'bg-red', chip: 'bg-red-soft text-red' },
-  soon: { rail: 'bg-muted/40', chip: 'bg-chip text-muted' },
-  paid: { rail: 'bg-green', chip: 'bg-green-soft text-green' },
+  broken: { rail: 'bg-red', chip: 'bg-red-soft text-red-ink ring-1 ring-red/20' },
+  promise: { rail: 'bg-blue', chip: 'bg-blue-soft text-blue-ink ring-1 ring-blue/20' },
+  late: { rail: 'bg-red', chip: 'bg-red-soft text-red-ink ring-1 ring-red/20' },
+  soon: { rail: 'bg-muted/40', chip: 'bg-chip text-muted ring-1 ring-line' },
+  paid: { rail: 'bg-green', chip: 'bg-green-soft text-green ring-1 ring-green/20' },
 };
 
 /** "N broken promises" (red) > "promised <date>" (marigold) > "N days late" (red) > "in N days" (grey) > "paid" (green). */
@@ -138,16 +138,27 @@ function badgeOf(x: BuyerSummary, t: Strings, lang: Lang, today: string): { kind
   return { kind: 'soon', label: t.badgeInDays(x.nextDue ? diffDays(x.nextDue, today) : 0), muted: due };
 }
 
-/** Remind (filled teal) · Payment (outlined teal) · Evidence file (outlined red, only after 2 broken promises). */
+/** Remind (filled dark ink) · Payment (outlined) · Evidence file (outlined red, only after 2 broken promises). */
 function BuyerActions({ x, onDone }: { x: BuyerSummary; onDone?: () => void }) {
   const s = useStore(); const t = useT(); const id = x.buyer.id;
   const go = (fn: () => void) => () => { onDone?.(); fn(); };
   if (x.balance <= 0) return null;
   return (
-    <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={go(() => void s.start('reminder', id))} data-testid="act-remind" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-[14px] font-semibold text-white active:bg-brand-dark"><BellRing size={16} />{t.remind}</button>
-      <button type="button" onClick={go(() => void s.start('payment', id))} data-testid="act-payment" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-brand bg-card px-3.5 text-[14px] font-semibold text-brand"><Check size={16} />{t.payment}</button>
-      {x.brokenPromises >= 2 && <button type="button" onClick={go(() => s.openDispute(id))} data-testid="act-evidence" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-red bg-card px-3.5 text-[14px] font-semibold text-red"><FileText size={16} />{t.evidenceFile}</button>}
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={go(() => void s.start('reminder', id))} data-testid="act-remind"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3 text-[13.5px] font-semibold text-white shadow-sm hover:bg-black active:scale-[0.98]">
+        <BellRing size={14} />{t.remind}
+      </button>
+      <button type="button" onClick={go(() => void s.start('payment', id))} data-testid="act-payment"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-[13.5px] font-semibold text-ink hover:bg-chip active:scale-[0.98]">
+        <Check size={14} />{t.payment}
+      </button>
+      {x.brokenPromises >= 2 && (
+        <button type="button" onClick={go(() => s.openDispute(id))} data-testid="act-evidence"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-red-soft px-3 text-[13.5px] font-semibold text-red-ink ring-1 ring-red/20 hover:bg-red-soft/80 active:scale-[0.98]">
+          <FileText size={14} />{t.evidenceFile}
+        </button>
+      )}
     </div>
   );
 }
@@ -157,19 +168,31 @@ function BuyerCard({ x, hl, onOpen }: { x: BuyerSummary; hl: boolean; onOpen(id:
   const b = x.buyer; const bd = badgeOf(x, t, lang, data.today); const st = KIND_STYLE[bd.kind];
   return (
     <article data-buyer={b.id} data-highlighted={hl || undefined} data-testid={`buyer-${b.id}`}
-      className={`relative overflow-hidden rounded-[14px] bg-card py-3 pl-4 pr-3 ring-1 ring-line ${hl ? 'glow ring-2 !ring-gold' : ''}`}>
-      <span className={`absolute inset-y-0 left-0 w-1 ${st.rail}`} aria-hidden />
-      <button type="button" onClick={() => onOpen(b.id)} className="mb-2.5 block w-full text-left" data-testid="open-sheet">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="min-w-0 flex-1 truncate text-[15.5px] font-semibold">{b.name}</h3>
-          <span className={`shrink-0 text-[16px] font-bold tabular-nums ${x.daysOverdue > 0 && x.balance > 0 ? 'text-red' : ''}`}>{formatINR(x.balance)}</span>
+      className={`relative overflow-hidden bg-card px-3.5 py-3.5 transition-colors hover:bg-chip/30 ${hl ? 'glow ring-2 !ring-kesar bg-kesar-soft/30' : ''}`}>
+      <div className="flex items-start justify-between gap-3">
+        <button type="button" onClick={() => onOpen(b.id)} className="flex items-start gap-3 min-w-0 flex-1 text-left" data-testid="open-sheet">
+          <span className={`grid size-10 shrink-0 place-items-center rounded-full font-bold text-[15px] ${x.daysOverdue > 0 ? 'bg-red-soft text-red-ink' : x.openPromise ? 'bg-blue-soft text-blue-ink' : 'bg-chip text-ink'}`} aria-hidden>
+            {b.name[0]}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-[16.5px] font-bold text-ink leading-snug">{b.name}</h3>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold ${st.chip}`} data-testid="badge" data-kind={bd.kind}>
+                {bd.label}
+              </span>
+              {bd.muted && <span className="text-[13px] text-muted">{bd.muted}</span>}
+            </div>
+          </div>
+        </button>
+        <div className="text-right shrink-0">
+          <span className={`block text-[17px] font-bold tabular-nums leading-tight ${x.daysOverdue > 0 && x.balance > 0 ? 'text-red' : 'text-ink'}`}>
+            {formatINR(x.balance)}
+          </span>
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[12.5px] font-semibold ${st.chip}`} data-testid="badge" data-kind={bd.kind}>{bd.label}</span>
-          {bd.muted && <span className="text-[13px] text-muted">{bd.muted}</span>}
-        </div>
-      </button>
-      <BuyerActions x={x} />
+      </div>
+      <div className="mt-2.5 pl-[52px]">
+        <BuyerActions x={x} />
+      </div>
     </article>
   );
 }
@@ -178,10 +201,15 @@ function PaidRow({ x, hl, onOpen }: { x: BuyerSummary; hl: boolean; onOpen(id: s
   const t = useT(); const { data } = useAppState(); const lang = data.settings.uiLang; const bd = badgeOf(x, t, lang, data.today);
   return (
     <button type="button" onClick={() => onOpen(x.buyer.id)} data-buyer={x.buyer.id} data-testid={`buyer-${x.buyer.id}`}
-      className={`relative flex min-h-12 items-center justify-between gap-3 overflow-hidden rounded-[14px] bg-card py-2 pl-4 pr-3 text-left ring-1 ring-line ${hl ? 'glow ring-2 !ring-gold' : ''}`}>
-      <span className="absolute inset-y-0 left-0 w-1 bg-green" aria-hidden />
-      <span className="min-w-0 truncate text-[15.5px] font-semibold">{x.buyer.name}</span>
-      <span className="flex shrink-0 items-center gap-2"><span className="rounded-full bg-green-soft px-2 py-0.5 text-[12.5px] font-semibold text-green">{bd.label}</span><span className="text-[16px] font-bold tabular-nums">{formatINR(0)}</span></span>
+      className={`relative flex min-h-12 w-full items-center justify-between gap-3 bg-card px-3.5 py-3 text-left transition-colors hover:bg-chip/50 ${hl ? 'glow ring-2 !ring-kesar' : ''}`}>
+      <div className="flex items-center gap-3 min-w-0">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-green-soft text-sm font-bold text-green" aria-hidden>✓</span>
+        <span className="min-w-0 truncate text-[16px] font-bold text-ink">{x.buyer.name}</span>
+      </div>
+      <span className="flex shrink-0 items-center gap-2.5">
+        <span className="rounded-full bg-green-soft px-2.5 py-0.5 text-[12.5px] font-bold text-green">{bd.label}</span>
+        <span className="text-[16px] font-bold tabular-nums text-muted">{formatINR(0)}</span>
+      </span>
     </button>
   );
 }
@@ -275,7 +303,7 @@ function matches(f: Filter, x: BuyerSummary, data: AppData): boolean {
   }
 }
 
-export function Home() {
+export function Home({ onOpenDesign }: { onOpenDesign?(): void } = {}) {
   const s = useStore(); const st = useAppState(); const t = useT();
   const { data } = st;
   const all = sortForHome(s.summaries());
@@ -298,7 +326,7 @@ export function Home() {
 
   const chips: [Filter, string][] = [['all', t.fAll], ['late', t.fLate], ['promises', t.fPromises], ['paid', t.fPaid]];
   const extra: [Filter, string] | null = filter === 'week' ? ['week', t.statWeek] : filter === 'today' ? ['today', t.statPromises] : null;
-  const chip = (active: boolean) => `inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-[13.5px] font-semibold ${active ? 'bg-brand text-white' : 'bg-chip text-ink ring-1 ring-line'}`;
+  const chip = (active: boolean) => `inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition-colors ${active ? 'bg-ink text-white shadow-sm' : 'bg-chip text-ink ring-1 ring-line hover:bg-line/40'}`;
   const sheetBuyer = sheetId ? all.find(a => a.buyer.id === sheetId) : undefined;
 
   return (
@@ -307,27 +335,34 @@ export function Home() {
       <Hero filter={filter} setFilter={setFilter} />
       <QuickActions />
       <section ref={listRef} aria-label={t.accountsTitle}>
-        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="filters">
-          <h2 className="text-[18px] font-semibold">{t.accountsTitle}</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2" data-testid="filters">
+          <div className="flex items-center gap-2">
+            <h2 className="text-[18px] font-bold text-ink">{t.accountsTitle}</h2>
+            {onOpenDesign && (
+              <button type="button" onClick={onOpenDesign} className="rounded-full bg-kesar-soft px-2.5 py-0.5 text-[11.5px] font-bold text-kesar-ink ring-1 ring-kesar/30 hover:bg-kesar-soft/80">
+                Design System
+              </button>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {chips.map(([f, label]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={chip(filter === f)} data-testid={`filter-${f}`}>{label}</button>)}
             {extra && <button type="button" aria-pressed onClick={() => setFilter('all')} aria-label={t.clearFilter} className={chip(true)} data-testid={`filter-${extra[0]}`}>{extra[1]}<X size={14} /></button>}
           </div>
         </div>
-        <div className="flex flex-col gap-3" data-testid="buyer-list">
+        <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm divide-y divide-line" data-testid="buyer-list">
           {owing.map(x => { const hl = st.highlight.includes(x.buyer.id); return <BuyerCard key={x.buyer.id + (hl ? '-hl' : '')} x={x} hl={hl} onOpen={setSheetId} />; })}
           {filter === 'paid' && paid.map(x => <PaidRow key={x.buyer.id} x={x} hl={st.highlight.includes(x.buyer.id)} onOpen={setSheetId} />)}
           {filter === 'all' && paid.length > 0 && (
             <div>
               <button type="button" onClick={() => setPaidOpen(o => !o)} aria-expanded={paidOpen} data-testid="paid-group"
-                className="flex min-h-12 w-full items-center justify-between rounded-[14px] bg-green-soft px-4 text-left text-[14.5px] font-semibold text-green">
+                className="flex min-h-12 w-full items-center justify-between bg-green-soft px-4 text-left text-[14.5px] font-semibold text-green-ink transition-colors hover:bg-green-soft/80">
                 <span className="min-w-0 truncate">{t.paidGroup(paid.length)}</span>
                 <ChevronDown size={18} className={`shrink-0 transition-transform ${paidOpen ? 'rotate-180' : ''}`} />
               </button>
-              {paidOpen && <div className="mt-2 flex flex-col gap-2">{paid.map(x => <PaidRow key={x.buyer.id + (st.highlight.includes(x.buyer.id) ? '-hl' : '')} x={x} hl={st.highlight.includes(x.buyer.id)} onOpen={setSheetId} />)}</div>}
+              {paidOpen && <div className="divide-y divide-line">{paid.map(x => <PaidRow key={x.buyer.id + (st.highlight.includes(x.buyer.id) ? '-hl' : '')} x={x} hl={st.highlight.includes(x.buyer.id)} onOpen={setSheetId} />)}</div>}
             </div>
           )}
-          {shown.length === 0 && <p className="rounded-[14px] bg-card p-4 text-center text-muted ring-1 ring-line" data-testid="no-accounts">{t.noAccounts}</p>}
+          {shown.length === 0 && <p className="p-6 text-center text-muted" data-testid="no-accounts">{t.noAccounts}</p>}
         </div>
       </section>
       {settings && <SettingsSheet onClose={() => setSettings(false)} />}

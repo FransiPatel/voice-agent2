@@ -26,34 +26,34 @@ export function Assistant() {
   return (
     <div ref={box} className="absolute inset-x-0 bottom-0 z-20 flex flex-col" data-testid="assistant">
       {st.undo && (
-        <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-xl bg-ink px-3 py-2 text-card shadow-lg" role="status">
-          <span className="min-w-0 truncate text-[14px]"><Check size={16} className="mr-1 inline" />{t.savedToast} · {st.undo.label}</span>
-          <button type="button" onClick={() => void s.undo()} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-3 font-bold text-gold" data-testid="undo"><Undo2 size={16} />{t.undo}</button>
+        <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-xl bg-ink px-4 py-2.5 text-card shadow-lg" role="status">
+          <span className="min-w-0 truncate text-[14.5px] font-medium"><Check size={16} className="mr-1.5 inline text-green" />{t.savedToast} · {st.undo.label}</span>
+          <button type="button" onClick={() => void s.undo()} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 font-bold text-kesar hover:bg-white/10" data-testid="undo"><Undo2 size={16} />{t.undo}</button>
         </div>
       )}
-      {st.toast && <div className="mx-3 mb-2 rounded-xl bg-gold-soft px-3 py-2 text-[14px] text-gold-ink ring-1 ring-gold/60">{st.toast}</div>}
+      {st.toast && <div className="mx-3 mb-2 rounded-xl bg-kesar-soft px-3 py-2 text-[14px] text-kesar-ink ring-1 ring-kesar/40">{st.toast}</div>}
 
-      <div className={`flex flex-col rounded-t-3xl bg-card shadow-[0_-8px_24px_rgba(19,32,43,.10)] ring-1 ring-line ${expanded || showEx ? 'max-h-[78vh]' : ''}`}>
+      <div className={`flex flex-col transition-all duration-200 ${expanded || showEx ? 'rounded-t-[32px] bg-card shadow-2xl ring-1 ring-line max-h-[82vh]' : 'mx-3 mb-2 rounded-[28px] bg-card/95 backdrop-blur-md shadow-[0_8px_28px_rgba(17,20,24,0.12)] ring-1 ring-line'}`}>
         <div className="scroll-thin space-y-2 overflow-y-auto px-4 pt-3">
           {st.reply && (
-            <div className="flex items-start gap-2" data-testid="reply">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white">{t.assistant[0]}</span>
+            <div className="flex items-start gap-2.5" data-testid="reply">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-white">{t.assistant[0]}</span>
               <p className={`min-w-0 flex-1 whitespace-pre-line pt-1 text-[15px] font-semibold leading-6 [text-wrap:balance] ${expanded ? '' : 'line-clamp-2'}`} aria-live="polite" data-testid="reply-text">{st.reply.display}</p>
-              {prompt && <button type="button" onClick={() => void s.cancel()} aria-label={t.cancel} className="grid size-11 shrink-0 place-items-center rounded-lg text-muted"><X size={20} /></button>}
+              {prompt && <button type="button" onClick={() => void s.cancel()} aria-label={t.cancel} className="grid size-11 shrink-0 place-items-center rounded-lg text-muted hover:bg-chip"><X size={20} /></button>}
             </div>
           )}
           {st.interim !== null && st.interim !== undefined && (
-            <div className="flex items-center gap-2 rounded-xl bg-paper px-3 py-2 text-[17px] text-muted" data-testid="live-transcript">{st.listening && <Wave />}<span className="min-w-0 flex-1">{st.interim || t.listening}</span></div>
+            <div className="flex items-center gap-2 rounded-xl bg-paper px-3 py-2 text-[17px] text-muted ring-1 ring-line" data-testid="live-transcript">{st.listening && <Wave />}<span className="min-w-0 flex-1 text-ink font-medium">{st.interim || t.listening}</span></div>
           )}
           {st.transcript && st.interim === null && expanded && <TranscriptView tr={st.transcript} />}
           {prompt && <PromptView prompt={prompt} />}
           {showEx && (
-            <div data-testid="examples">
-              <p className="mb-1.5 text-[13px] font-semibold text-muted">{t.examplesTitle}</p>
+            <div data-testid="examples" className="pb-1">
+              <p className="mb-2 text-[13px] font-bold uppercase tracking-wider text-muted">{t.examplesTitle}</p>
               <div className="flex flex-col items-start gap-2 pb-1">
                 {EXAMPLE_PHRASES.map(ex => (
                   <button key={ex} type="button" onClick={() => { setShowEx(false); s.submitText(ex); }}
-                    className="max-w-full rounded-full bg-chip px-3 py-2 text-left text-[14px] leading-snug text-ink ring-1 ring-line">{ex}</button>
+                    className="max-w-full rounded-full bg-chip px-4 py-2 text-left text-[14.5px] leading-snug text-ink ring-1 ring-line hover:bg-line/40">{ex}</button>
                 ))}
               </div>
             </div>
@@ -68,20 +68,20 @@ export function Assistant() {
           </form>
         )}
 
-        <div className="grid grid-cols-3 items-start px-5 pb-3 pt-2" data-testid="dock">
+        <div className="grid grid-cols-3 items-center px-5 pb-3 pt-2" data-testid="dock">
           <DockCell label={t.dockType}>
             <button type="button" onClick={() => s.setTyping(!st.typing)} aria-pressed={st.typing} aria-label={t.typeInstead} title={t.typeInstead} data-testid="kb"
-              className={`grid size-12 place-items-center rounded-full ring-1 ${st.typing ? 'bg-brand-soft text-brand ring-brand' : 'bg-card ring-line'}`}><Keyboard size={21} /></button>
+              className={`grid size-12 place-items-center rounded-full ring-1 ${st.typing ? 'bg-ink text-white ring-ink' : 'bg-card text-ink ring-line hover:bg-chip'}`}><Keyboard size={21} /></button>
           </DockCell>
           <DockCell label={st.listening ? t.listening : t.dockSpeak} strong>
             <button type="button" onClick={() => s.micTap()} aria-label={st.listening ? t.stop : t.tapToSpeak}
-              className={`relative grid size-16 place-items-center rounded-full bg-brand text-white shadow-lg active:bg-brand-dark ${st.listening ? 'mic-ring' : ''}`} data-testid="mic">
+              className={`relative grid size-16 place-items-center rounded-full bg-kesar text-white shadow-lg active:scale-95 transition-transform ${st.listening ? 'mic-ring' : ''}`} data-testid="mic">
               {st.listening ? <Square size={24} fill="currentColor" /> : <Mic size={30} />}
             </button>
           </DockCell>
           <DockCell label={t.dockExamples}>
             <button type="button" onClick={() => setShowEx(v => !v)} aria-pressed={showEx} aria-label={t.dockExamples} title={t.dockExamples} data-testid="examples-btn"
-              className={`grid size-12 place-items-center rounded-full ring-1 ${showEx ? 'bg-brand-soft text-brand ring-brand' : 'bg-card ring-line'}`}><Lightbulb size={21} /></button>
+              className={`grid size-12 place-items-center rounded-full ring-1 ${showEx ? 'bg-ink text-white ring-ink' : 'bg-card text-ink ring-line hover:bg-chip'}`}><Lightbulb size={21} /></button>
           </DockCell>
         </div>
       </div>
@@ -94,7 +94,7 @@ function DockCell({ label, children, strong }: { label: string; children: React.
   return (
     <div className="flex flex-col items-center gap-1">
       <div className="flex h-16 items-center">{children}</div>
-      <span className={`text-[12.5px] font-semibold leading-none ${strong ? 'text-brand' : 'text-muted'}`} data-testid="dock-label">{label}</span>
+      <span className={`text-[12.5px] font-semibold leading-none ${strong ? 'text-kesar font-bold' : 'text-muted'}`} data-testid="dock-label">{label}</span>
     </div>
   );
 }
@@ -115,16 +115,16 @@ function PromptView({ prompt }: { prompt: NonNullable<Prompt> }) {
       const row = (k: string, v: string, cls = '') => <div className="flex items-center justify-between gap-3"><span className="text-[14px] text-muted">{k}</span><span className={`text-right font-semibold ${cls}`}>{v}</span></div>;
       return (
         <div className="space-y-2 pb-1">
-          <div className={`space-y-1.5 rounded-2xl p-3 ring-1 ${c.big ? 'bg-gold-soft ring-gold' : 'bg-paper ring-line'}`} data-testid="confirm-card">
-            {row(t.field.buyerName, c.buyer + (c.newBuyer ? ` (${t.rowNewBuyer})` : ''), 'text-brand-dark')}
-            {c.amount !== undefined && row(t.amount, formatINR(c.amount), 'text-2xl tabular-nums')}
+          <div className={`space-y-2 rounded-2xl p-4 ring-1 ${c.big ? 'bg-kesar-soft ring-kesar/40' : 'bg-paper ring-line'}`} data-testid="confirm-card">
+            {row(t.field.buyerName, c.buyer + (c.newBuyer ? ` (${t.rowNewBuyer})` : ''), 'text-ink text-[17px] font-bold')}
+            {c.amount !== undefined && row(t.amount, formatINR(c.amount), 'text-2xl tabular-nums font-bold text-ink')}
             {c.creditDays !== undefined && row(t.creditDays, String(c.creditDays))}
             {c.dueDate && row(t.dueDate, fullDate(c.dueDate, lang))}
-            {c.promiseDate && row(t.promise, shortDate(c.promiseDate, lang), 'text-violet')}
+            {c.promiseDate && row(t.promise, shortDate(c.promiseDate, lang), 'text-blue font-semibold')}
             {c.followUp && row(t.followUp('').trim(), shortDate(c.followUp, lang))}
             {c.quote && <p className="rounded-lg bg-card p-2 text-[14px] italic ring-1 ring-line">“{c.quote}”</p>}
             {c.balanceBefore !== undefined && c.balanceAfter !== undefined && row(t.balance, `${formatINR(c.balanceBefore)} → ${formatINR(c.balanceAfter)}`)}
-            {c.big && <p className="text-[14px] font-semibold text-gold-ink">⚠ {formatINR(c.amount ?? 0)} &gt; {c.big.factor}× {formatINR(c.big.usual)}</p>}
+            {c.big && <p className="text-[14px] font-semibold text-kesar-ink">⚠ {formatINR(c.amount ?? 0)} &gt; {c.big.factor}× {formatINR(c.big.usual)}</p>}
           </div>
           {yesNo}
         </div>

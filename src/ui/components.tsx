@@ -9,12 +9,12 @@ import { useT } from './useStore';
 
 const STATUS_STYLE: Record<BuyerStatus, { cls: string; rail: string; Icon: typeof Circle }> = {
   'no-bills': { cls: 'bg-chip text-muted ring-line', rail: 'bg-muted/40', Icon: Circle },
-  paid: { cls: 'bg-green-soft text-green ring-green/30', rail: 'bg-green', Icon: CheckCircle2 },
+  paid: { cls: 'bg-green-soft text-green-ink ring-green/30', rail: 'bg-green', Icon: CheckCircle2 },
   due: { cls: 'bg-chip text-muted ring-line', rail: 'bg-muted/40', Icon: Clock },
-  overdue: { cls: 'bg-red-soft text-red ring-red/30', rail: 'bg-red', Icon: AlertTriangle },
-  promised: { cls: 'bg-gold-soft text-gold-ink ring-gold/50', rail: 'bg-gold', Icon: CalendarCheck },
-  'promise-broken': { cls: 'bg-red-soft text-red ring-red/30', rail: 'bg-red', Icon: AlertTriangle },
-  'dispute-ready': { cls: 'bg-red-soft text-red ring-red/30', rail: 'bg-red', Icon: FileWarning },
+  overdue: { cls: 'bg-red-soft text-red-ink ring-red/30', rail: 'bg-red', Icon: AlertTriangle },
+  promised: { cls: 'bg-blue-soft text-blue-ink ring-blue/30', rail: 'bg-blue', Icon: CalendarCheck },
+  'promise-broken': { cls: 'bg-red-soft text-red-ink ring-red/30', rail: 'bg-red', Icon: AlertTriangle },
+  'dispute-ready': { cls: 'bg-red-soft text-red-ink ring-red/30', rail: 'bg-red', Icon: FileWarning },
 };
 export const railClass = (s: BuyerStatus) => STATUS_STYLE[s].rail;
 
@@ -22,7 +22,7 @@ export function StatusBadge({ status, className = '' }: { status: BuyerStatus; c
   const t = useT();
   const { cls, Icon } = STATUS_STYLE[status];
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[13px] font-semibold ring-1 ${cls} ${className}`} data-status={status}>
+    <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[13.5px] font-semibold ring-1 ${cls} ${className}`} data-status={status}>
       <Icon size={14} aria-hidden /> {t.status[status]}
     </span>
   );
@@ -33,18 +33,22 @@ export function StatusBadge({ status, className = '' }: { status: BuyerStatus; c
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'soft'; size?: 'md' | 'lg' | 'sm' };
 export function Btn({ tone = 'secondary', size = 'md', className = '', children, ...rest }: BtnProps) {
   const tones = {
-    primary: 'bg-brand text-white shadow-sm hover:opacity-90',
-    secondary: 'bg-card text-ink ring-1 ring-line hover:ring-brand',
-    ghost: 'text-brand-dark hover:bg-brand-soft',
-    danger: 'bg-card text-red ring-1 ring-red/30 hover:bg-red-soft',
-    soft: 'bg-brand-soft text-brand-dark ring-1 ring-brand/30 hover:ring-brand',
+    primary: 'bg-ink text-white shadow-sm hover:bg-black active:scale-[0.98]',
+    secondary: 'bg-card text-ink ring-1 ring-line hover:bg-chip active:scale-[0.98]',
+    ghost: 'text-ink hover:bg-chip',
+    danger: 'bg-red-soft text-red-ink ring-1 ring-red/30 hover:bg-red-soft/80',
+    soft: 'bg-chip text-ink ring-1 ring-line hover:bg-line/40',
   }[tone];
-  const sizes = { sm: 'min-h-10 px-3 text-sm', md: 'min-h-12 px-4 text-base', lg: 'min-h-14 px-5 text-lg' }[size];
+  const sizes = { sm: 'min-h-10 px-3.5 text-sm', md: 'min-h-12 px-4 text-[15px]', lg: 'min-h-14 px-5 text-base' }[size];
   return (
     <button type="button" className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:opacity-50 ${tones} ${sizes} ${className}`} {...rest}>
       {children}
     </button>
   );
+}
+
+export function StampBadge({ text = 'SEALED · ચુકતે' }: { text?: string }) {
+  return <span className="stamp-settled" data-testid="stamp-settled">{text}</span>;
 }
 
 /* ---------------- keypad ---------------- */

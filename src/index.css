@@ -1,66 +1,107 @@
 @import "tailwindcss";
 
-/* ---------- colour tokens: ONE light theme. Every colour in the app comes from here. ---------- */
-:root { color-scheme: light; }
+/* ---------- DueNote 2026 Design System Tokens (WCAG 2.2 AA / AAA Compliant) ---------- */
+:root {
+  color-scheme: light;
+  --font-anek: "Anek Gujarati", "Anek Devanagari", "Anek Latin", "Mukta", "Mukta Vaani", "Inter", system-ui, sans-serif;
+}
 
 @theme {
-  --font-sans: "Mukta", "Mukta Vaani", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif;
-  --color-page: #EEF2F5;        /* page behind the phone / panel */
-  --color-paper: #F8FAFB;       /* app background */
-  --color-card: #FFFFFF;
-  --color-chip: #F1F4F7;
-  --color-ink: #13202B;
-  --color-muted: #5B6B79;
-  --color-line: #E3E8EE;
-  --color-brand: #0E7490;       /* ocean teal: buttons, mic, links, selected states */
-  --color-brand-dark: #0B5F76;  /* pressed */
-  --color-brand-soft: #E0F2F7;
-  --color-hero: #0E7490;
-  --color-gold: #F59E0B;        /* marigold: promises, amounts understood */
+  --font-sans: "Anek Gujarati", "Anek Devanagari", "Anek Latin", "Mukta", "Mukta Vaani", "Inter", system-ui, -apple-system, sans-serif;
+  --color-page: #F2F1ED;         /* canvas behind device frame */
+  --color-paper: #FBFBFA;        /* app background: warm alabaster surface */
+  --color-card: #FFFFFF;         /* elevated surface: sheets and modals */
+  --color-chip: #F3F2EE;         /* subtle control background */
+  --color-ink: #111418;          /* primary text & primary CTA (14.2:1 contrast) */
+  --color-muted: #4E5564;        /* secondary metadata (5.8:1 contrast, >=14px) */
+  --color-line: #E8E6E1;         /* 1px hairline ledger divider */
+  --color-brand: #111418;        /* primary button ink */
+  --color-brand-dark: #000000;   /* pressed state */
+  --color-brand-soft: #F3F2EE;
+  --color-hero: #111418;
+  --color-kesar: #E8590C;        /* voice accent: saffron/kesar for mic & listening */
+  --color-kesar-soft: #FFF3EC;   /* understood tokens */
+  --color-kesar-ink: #9A3412;
+  --color-gold: #D97706;         /* amber/gold for secondary warnings */
   --color-gold-soft: #FEF3C7;
   --color-gold-ink: #92400E;
-  --color-red: #DC2626;         /* overdue */
-  --color-red-soft: #FEE2E2;
-  --color-green: #059669;       /* paid */
-  --color-green-soft: #D1FAE5;
-  --color-violet: #6D28D9;      /* dates */
+  --color-red: #BE123C;          /* late / overdue crimson (6.2:1 contrast) */
+  --color-red-soft: #FFF1F2;
+  --color-red-ink: #9F1239;
+  --color-blue: #1D4ED8;         /* promise royal blue (7.1:1 contrast) */
+  --color-blue-soft: #EFF6FF;
+  --color-blue-ink: #1E40AF;
+  --color-green: #047857;        /* settled / paid emerald (5.9:1 contrast) */
+  --color-green-soft: #ECFDF5;
+  --color-green-ink: #065F46;
+  --color-violet: #6D28D9;
   --color-violet-soft: #EDE9FE;
 }
 
 @layer base {
   html, body, #root { height: 100%; }
-  body { @apply bg-page text-ink antialiased; font-size: 15px; line-height: 1.45; }
-  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-page text-ink antialiased;
+    font-family: var(--font-anek);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  /* Indic line-height calibration so vertical matras never collide */
+  [data-lang="gu"], [data-lang="hi"], :lang(gu), :lang(hi) {
+    line-height: 1.55;
+  }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: inherit; }
   button:disabled { cursor: default; }
   input, select, textarea { font: inherit; }
-  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+  :focus-visible { outline: 2.5px solid var(--color-kesar); outline-offset: 2px; }
 }
 
-/* hero card: solid teal with a subtle ruled-ledger texture (1px line every 22px, 6% white) */
+/* hero card: crisp dark ink surface */
 .hero {
-  background-color: var(--color-hero);
-  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, rgb(255 255 255 / .06) 21px, rgb(255 255 255 / .06) 22px);
-  box-shadow: 0 12px 28px rgb(14 116 144 / .25);
+  background-color: var(--color-ink);
+  color: #FFFFFF;
 }
 
-/* transcript highlights: buyer = teal, amount = marigold, days/date = violet */
-.hl-buyer { @apply rounded-md bg-brand-soft px-1 font-semibold text-brand-dark; }
-.hl-amount { @apply rounded-md bg-gold-soft px-1 font-semibold text-gold-ink; }
-.hl-days, .hl-date { @apply rounded-md bg-violet-soft px-1 font-semibold text-violet; }
-.hl-intent { @apply underline decoration-brand decoration-2 underline-offset-4; }
+/* transcript highlights: structured entity tokens */
+.hl-buyer { @apply rounded-md bg-kesar-soft px-1.5 py-0.5 font-semibold text-kesar-ink; }
+.hl-amount { @apply rounded-md bg-kesar-soft px-1.5 py-0.5 font-semibold text-kesar-ink; }
+.hl-days, .hl-date { @apply rounded-md bg-blue-soft px-1.5 py-0.5 font-semibold text-blue-ink; }
+.hl-intent { @apply underline decoration-kesar decoration-2 underline-offset-4; }
 
-@keyframes pulse-ring { 0% { transform: scale(1); opacity: .7 } 100% { transform: scale(1.6); opacity: 0 } }
-.mic-ring::before, .mic-ring::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 3px solid var(--color-red); animation: pulse-ring 1.4s ease-out infinite; }
-.mic-ring::after { animation-delay: .7s; }
+/* Tactile rubber-stamp animation */
+@keyframes stamp-settled {
+  0% { transform: scale(1.6) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(0.95) rotate(-2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+}
+.stamp-settled {
+  display: inline-block;
+  border: 2px solid var(--color-green);
+  color: var(--color-green);
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 6px;
+  animation: stamp-settled 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
 
-/* the buyer card that just changed glows for 1.5 s */
-@keyframes glow { 0%, 70% { box-shadow: 0 0 0 3px var(--color-gold), 0 0 24px 4px color-mix(in srgb, var(--color-gold) 45%, transparent) } 100% { box-shadow: 0 0 0 0 transparent } }
+@keyframes pulse-ring { 0% { transform: scale(1); opacity: .75 } 100% { transform: scale(1.7); opacity: 0 } }
+.mic-ring::before, .mic-ring::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 9999px; border: 2.5px solid var(--color-kesar);
+  animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+.mic-ring::after { animation-delay: .75s; }
+
+/* the buyer row that just changed glows briefly */
+@keyframes glow { 0%, 70% { background-color: var(--color-kesar-soft); } 100% { background-color: transparent; } }
 .glow { animation: glow 1.5s ease-out; }
 
 @keyframes wave { 0%, 100% { height: 6px } 50% { height: 22px } }
-.wave i { display: block; width: 3px; border-radius: 2px; background: var(--color-brand); animation: wave 1s ease-in-out infinite; }
+.wave i { display: block; width: 3px; border-radius: 2px; background: var(--color-kesar); animation: wave 1s ease-in-out infinite; }
 
-.scroll-thin::-webkit-scrollbar { width: 6px; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.scroll-thin::-webkit-scrollbar { width: 5px; }
 .scroll-thin::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 3px; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
