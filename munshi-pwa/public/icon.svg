@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2A2775"/>
+  <g stroke="#ffffff" stroke-opacity=".07" stroke-width="3">
+    <path d="M0 96H512M0 140H512M0 184H512M0 228H512M0 272H512M0 316H512M0 360H512M0 404H512M0 448H512"/>
+  </g>
+  <circle cx="256" cy="256" r="150" fill="#4338CA"/>
+  <text x="256" y="318" font-family="Noto Sans Gujarati, Mukta Vaani, Arial Unicode MS, sans-serif" font-size="210" font-weight="700" text-anchor="middle" fill="#F5A524">મ</text>
+</svg>

@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* ---------- colour tokens (light) ---------- */
+:root {
+  --page: #E9EBF5; --app: #F7F8FC; --card: #FFFFFF; --chip: #EEF0F8;
+  --ink: #151833; --muted: #5D6283; --line: #E2E5F1;
+  --brand: #4338CA; --brand-soft: #ECEBFD; --brand-text: #4338CA; --on-brand: #FFFFFF;
+  --hero: #2A2775;
+  --gold: #F5A524; --gold-soft: #FFF3D6; --gold-ink: #8A4B00;
+  --red: #D92D20; --red-soft: #FEECEB;
+  --green: #0A8F5B; --green-soft: #DDF5EA;
+  --blue: #0B6BA8; --blue-soft: #E1F1FB;
+  --wa: #128C4B;
+  --sheet-shadow: 0 -10px 40px rgba(21, 24, 51, .18);
+  --hero-shadow: 0 12px 28px rgba(42, 39, 117, .28);
+}
+/* ---------- dark theme ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #090B17; --app: #0F1224; --card: #171B33; --chip: #1F2447;
+    --ink: #ECEEFB; --muted: #A1A6C6; --line: #2A2F55;
+    --brand: #5B55E6; --brand-soft: #25214F; --brand-text: #A9A5FF; --on-brand: #FFFFFF;
+    --hero: #2A2775;
+    --gold: #F7B53B; --gold-soft: #3A2D10; --gold-ink: #FFD98A;
+    --red: #F97066; --red-soft: #3A1B1D;
+    --green: #34D399; --green-soft: #0F3A2B;
+    --blue: #5BB6F0; --blue-soft: #123049;
+    --wa: #1AA35A;
+    --sheet-shadow: 0 -10px 40px rgba(0, 0, 0, .55);
+    --hero-shadow: 0 12px 28px rgba(0, 0, 0, .5);
+  }
+}
+
+@theme inline {
+  --font-sans: "Mukta", "Mukta Vaani", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif;
+  --color-page: var(--page); --color-app: var(--app); --color-card: var(--card); --color-chip: var(--chip);
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line);
+  --color-brand: var(--brand); --color-brand-soft: var(--brand-soft); --color-brand-text: var(--brand-text); --color-on-brand: var(--on-brand);
+  --color-hero: var(--hero);
+  --color-gold: var(--gold); --color-gold-soft: var(--gold-soft); --color-gold-ink: var(--gold-ink);
+  --color-red: var(--red); --color-red-soft: var(--red-soft);
+  --color-green: var(--green); --color-green-soft: var(--green-soft);
+  --color-blue: var(--blue); --color-blue-soft: var(--blue-soft);
+  --color-wa: var(--wa);
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; font: inherit; color: inherit; }
+button:disabled { cursor: default; opacity: .5; }
+input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* hero: indigo with a subtle ruled-ledger texture */
+.hero {
+  background-color: var(--hero);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, rgba(255, 255, 255, .05) 21px, rgba(255, 255, 255, .05) 22px);
+  box-shadow: var(--hero-shadow);
+}
+.sheet-shadow { box-shadow: var(--sheet-shadow); }
+.scroll-none::-webkit-scrollbar { display: none; }
+.scroll-none { scrollbar-width: none; }
+.pb-safe { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.pt-safe { padding-top: max(0px, env(safe-area-inset-top)); }
+
+/* motion only shows what changed */
+@keyframes glow { 0%, 70% { box-shadow: 0 0 0 2px var(--gold), 0 0 22px 4px color-mix(in srgb, var(--gold) 45%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.glow { animation: glow 1.5s ease-out; }
+@keyframes mic-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 55%, transparent); } 100% { box-shadow: 0 0 0 18px transparent; } }
+.mic-live { background: var(--red) !important; animation: mic-pulse 1.1s ease-out infinite; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+.check-draw { stroke-dasharray: 30; stroke-dashoffset: 30; animation: check-draw .5s .05s ease-out forwards; }
+@keyframes rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.rise { animation: rise .22s ease-out; }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+.sheet-in { animation: sheet-in .26s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .mic-live { animation: none; }
+}
+
+/* ---------- evidence file: only the paper prints ---------- */
+@page { size: A4; margin: 14mm; }
+@media print {
+  html, body { background: #fff !important; height: auto; }
+  body * { visibility: hidden; }
+  #evidence-paper, #evidence-paper * { visibility: visible; }
+  #evidence-paper { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; margin: 0 !important; padding: 0 !important; color: #000 !important; background: #fff !important; }
+}

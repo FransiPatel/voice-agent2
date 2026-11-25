@@ -1,0 +1,125 @@
+/** Calendar date as YYYY-MM-DD. All domain date maths is done on these strings (no time zones). */
+export type ISODate = string;
+
+/** Languages DueNote speaks and writes reminders in. */
+export type Lang = 'en' | 'hi' | 'gu';
+
+/** Where a record came from. Imported bills keep their book of origin ("From Tally"). */
+export type RecordSource = 'voice' | 'manual' | 'tally' | 'vyapar' | 'khatabook' | 'csv' | 'seed';
+
+export interface Business {
+  name: string;
+  owner: string;
+  city: string;
+  phone: string;
+}
+
+export interface Buyer {
+  id: string;
+  name: string;
+  /** Extra spellings people use, in any script ("Guptaji", "गुप्ता"). */
+  aliases: string[];
+  phone?: string;
+  /** Language reminders are written and spoken in. */
+  preferredLang: Lang;
+  createdOn: ISODate;
+  source: RecordSource;
+}
+
+export interface Bill {
+  id: string;
+  buyerId: string;
+  /** Bill / invoice number from the books. Used to detect duplicate imports. */
+  billNo: string;
+  date: ISODate;
+  creditDays: number;
+  dueDate: ISODate;
+  amount: number;
+  source: RecordSource;
+  createdOn: ISODate;
+}
+
+export interface Allocation {
+  billId: string;
+  amount: number;
+}
+
+export interface Payment {
+  id: string;
+  buyerId: string;
+  date: ISODate;
+  amount: number;
+  /** How the payment was applied, oldest bill first. */
+  allocations: Allocation[];
+  /** Part of the payment that did not fit any open bill (advance). */
+  unapplied: number;
+  source: RecordSource;
+}
+
+/** A buyer's promise to pay by a date. Named PaymentPromise to avoid clashing with JS Promise. */
+export interface PaymentPromise {
+  id: string;
+  buyerId: string;
+  madeOn: ISODate;
+  promisedDate: ISODate;
+  /** Balance owed when the promise was made; the promise is kept once this much is paid. */
+  amountDue: number;
+  /** The buyer's exact words, e.g. "Friday tak payment kar denge." */
+  quote: string;
+  followUpDate: ISODate;
+  via: 'voice' | 'call' | 'manual' | 'seed';
+}
+
+export type ReminderChannelId = 'whatsapp' | 'call';
+
+export interface Reminder {
+  id: string;
+  buyerId: string;
+  date: ISODate;
+  lang: Lang;
+  channel: ReminderChannelId;
+  text: string;
+  /** The buyer's reply, if the channel captured one (simulated call). */
+  reply?: string;
+  simulated: boolean;
+}
+
+export type TimelineKind = 'bill' | 'payment' | 'reminder' | 'promise' | 'promise-broken' | 'promise-kept';
+
+export interface TimelineEvent {
+  date: ISODate;
+  kind: TimelineKind;
+  refId: string;
+  amount?: number;
+  /** Free text detail (quote, channel, bill number). */
+  detail?: string;
+  /** Sort key within a day. */
+  order: number;
+}
+
+export type UiLang = Lang;
+
+export interface Settings {
+  uiLang: UiLang;
+  muted: boolean;
+}
+
+/** Everything DueNote stores. One document, so a Repository can swap localStorage for an API. */
+export interface AppData {
+  version: 1;
+  /** Demo clock. A real deployment would use the device date. */
+  today: ISODate;
+  business: Business;
+  buyers: Buyer[];
+  bills: Bill[];
+  payments: Payment[];
+  promises: PaymentPromise[];
+  reminders: Reminder[];
+  settings: Settings;
+  seq: number;
+}
+
+/** Status shown on buyer cards: always colour plus a text label. */
+export type BuyerStatus = 'no-bills' | 'paid' | 'due' | 'overdue' | 'promised' | 'promise-broken' | 'dispute-ready';
+export type BillStatus = 'paid' | 'due' | 'overdue';
+export type PromiseStatus = 'open' | 'kept' | 'broken';

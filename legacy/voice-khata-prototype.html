@@ -1,0 +1,2183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F6B4F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%230F6B4F%27/%3E%3Crect x=%2726%27 y=%2712%27 width=%2712%27 height=%2724%27 rx=%276%27 fill=%27white%27/%3E%3Cpath d=%27M18 30a14 14 0 0 0 28 0M32 44v8%27 stroke=%27white%27 stroke-width=%274%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<title>DueNote – Voice Collections Clerk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --bg:#FFF8EC; --ink:#1F2937; --green:#0F6B4F; --green-d:#0A4F3A; --amber:#E8A317; --red:#C2410C;
+  --card:#FFFFFF; --line:#EADFC8; --muted:#5B6472; --grey:#B8B3A8;
+  --green-t:#E3F3EC; --amber-t:#FDF0CF; --blue:#1D4ED8; --blue-t:#DBEAFE;
+  --shadow:0 1px 2px rgba(60,40,0,.08),0 4px 12px rgba(60,40,0,.06);
+  --dock:112px; --sb:44px; --hint:56px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:'Noto Sans','Noto Sans Devanagari','Noto Sans Gujarati',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:18px;line-height:1.4;color:var(--ink);background:#1C1917;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,.bcard:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+svg.lucide,.ic{flex:none;display:block}
+p{margin:0}
+
+/* ================= Desktop stage ================= */
+.stage{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:48px;padding:32px}
+.device{
+  position:relative;flex:none;width:390px;height:min(844px,calc(100vh - 64px));border-radius:44px;
+  box-shadow:0 0 0 10px #0B0B0C,0 0 0 11px #57524D,0 0 0 13px #151312,0 32px 80px rgba(0,0,0,.7);
+}
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;isolation:isolate}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:112px;height:30px;border-radius:20px;background:#000;z-index:60}
+.sbar{flex:none;height:var(--sb);display:flex;align-items:center;justify-content:space-between;padding:8px 32px 0;font-size:15px;font-weight:600;background:var(--bg);position:relative;z-index:10}
+.sbar .r{display:flex;align-items:center;gap:8px}
+
+/* ================= Demo panel ================= */
+.panel{flex:none;width:420px;max-height:min(844px,calc(100vh - 64px));overflow-y:auto;color:#E7E5E4;font-size:15px;line-height:1.45;padding-right:4px}
+.intro{margin-bottom:24px}
+.intro h1{margin:0 0 8px;font-size:22px;line-height:1.3;font-weight:700;color:#fff}
+.intro h1 span{color:var(--amber)}
+.intro p{color:#D6D3D1;font-size:15px;line-height:1.55}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#A8A29E}
+.story{background:#232020;border:1px solid #3A3532;border-radius:16px;padding:16px;margin-bottom:16px}
+.story .who{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.story .char{color:#F5F5F4;font-weight:600;margin-bottom:12px}
+.linkbtn{color:#FBBF24;font-size:13px;font-weight:600;min-height:32px;padding:0 4px}
+.linkbtn:hover{text-decoration:underline}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.prog b{font-size:14px;color:#fff;white-space:nowrap}
+.nav{display:flex;gap:8px}
+.nav button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #57534E;background:#292524;color:#F5F5F4;font-weight:600;font-size:14px;white-space:nowrap}
+.nav button:hover:not(:disabled){border-color:var(--amber)}
+.nav button:disabled{opacity:.4;cursor:default}
+.bar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
+.bar i{display:block;height:6px;border-radius:3px;background:#44403C}
+.bar i.done{background:#10B981}.bar i.on{background:var(--amber)}
+.scard{background:#2C2826;border:1px solid #4A4440;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.scard h3{margin:0;font-size:18px;color:#fff;font-weight:700;line-height:1.3}
+.scard h3 small{display:block;font-size:12px;color:var(--amber);letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:2px}
+.sec .eyebrow{margin-bottom:2px}
+.sec p{color:#E7E5E4}
+.says{color:#fff;font-weight:600;font-size:16px}
+.says .then{display:inline-block;margin-top:4px;font-weight:400;color:#D6D3D1;font-size:14px}
+.says .then q{color:#fff;font-weight:600}
+.trans{color:#A8A29E;font-size:13px;margin-top:4px}
+.pbtn.play-step{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;font-size:16px}
+.pbtn.play-step:disabled{opacity:.7;cursor:progress}
+.hintline{font-size:13px;color:#FCD34D;background:rgba(232,163,23,.12);border-radius:10px;padding:8px 12px}
+.changed{margin-top:12px;border:1px solid #10B981;background:rgba(16,185,129,.08);border-radius:14px;padding:16px}
+.changed h4{margin:0 0 8px;font-size:15px;color:#6EE7B7;font-weight:700}
+.changed .grp{padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+.changed .grp:first-of-type{border-top:0;padding-top:0}
+.changed .gname{font-weight:700;color:#fff;margin-bottom:4px}
+.changed .row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:14px;color:#D6D3D1}
+.changed .row .lb{color:#A8A29E;min-width:118px}
+.changed .row .val{white-space:nowrap}
+.changed .row .fr{color:#A8A29E}
+.changed .row .aft{color:#fff;font-weight:700}
+.changed .row.bad .aft,.changed .row.bad .tx{color:#FCA5A5;font-weight:700}
+.changed .row .tx{color:#fff}
+.changed .none{color:#D6D3D1;font-size:14px}
+.changed .cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.adv{border:1px solid #3A3532;border-radius:14px;padding:0 16px;margin-bottom:8px}
+.adv summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:#D6D3D1;list-style:none}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary::before{content:"▸";margin-right:8px;transition:transform .15s}
+.adv[open] summary::before{transform:rotate(90deg)}
+.adv .advbody{padding-bottom:16px}
+.tools{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.tools label{display:block;color:#A8A29E;font-size:13px}
+.tools select{width:100%;margin-top:8px;min-height:44px;border-radius:12px;border:1px solid #44403C;background:#292524;color:#F5F5F4;font:inherit;font-size:14px;padding:0 8px}
+.pbtn{min-height:44px;padding:0 16px;border-radius:12px;background:#292524;border:1px solid #57534E;color:#F5F5F4;font-weight:600;font-size:15px}
+.pbtn:hover{border-color:var(--amber)}
+.pbtn.primary{background:var(--amber);border-color:var(--amber);color:#1C1917}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.und{background:#292524;border:1px solid #44403C;border-radius:16px;padding:16px}
+.und h3{margin:0 0 8px;font-size:15px;font-weight:600;color:#fff}
+.und pre{margin:0;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#D6D3D1;max-height:280px;overflow:auto}
+.und .k{color:#FBBF24}.und .s{color:#6EE7B7}.und .nu{color:#93C5FD}.und .nl{color:#78716C}
+
+/* ================= Home ================= */
+.scroller{flex:1;min-height:0;overflow-y:auto;padding:0 16px calc(var(--dock) + var(--hint) + 24px);display:flex;flex-direction:column;gap:24px;overscroll-behavior:contain}
+.hdr{position:sticky;top:0;z-index:6;margin:0 -16px;padding:8px 16px 12px;background:var(--bg);display:flex;flex-direction:column;gap:8px;transition:box-shadow .2s}
+.hdr.stuck{box-shadow:0 6px 12px -6px rgba(60,40,0,.25)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand .logo{flex:none;width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center}
+.hdr h1{margin:0;font-size:24px;line-height:32px;font-weight:700;color:var(--green-d)}
+.hdr .date{font-size:14px;color:var(--muted);line-height:20px;white-space:nowrap}
+.hsum{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.hsum .lbl{display:block;font-size:13px;color:var(--muted);line-height:16px}
+.hsum .big{display:block;font-size:26px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.latepill{flex:none;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:16px;background:#FDE8DD;color:var(--red);font-weight:700;font-size:14px;white-space:nowrap}
+.latepill.ok{background:var(--green-t);color:var(--green-d)}
+
+.welcome{background:#fff;border:2px solid var(--green);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.welcome .wt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.welcome h2{margin:0;font-size:20px;line-height:28px;font-weight:700;color:var(--green-d)}
+.welcome p{font-size:15px;color:var(--muted);line-height:22px}
+.welcome .ex{display:flex;flex-direction:column;gap:8px}
+.welcome .ex button{text-align:left;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--green-t);color:var(--green-d);font-weight:600;font-size:15px;line-height:22px}
+.welcome .got{align-self:flex-end;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;color:var(--green-d)}
+.seg{display:flex;flex:none;background:#F0E7D3;border-radius:12px;padding:4px;gap:4px}
+.seg button{min-width:44px;height:44px;border-radius:8px;font-weight:600;font-size:15px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--green-d);box-shadow:var(--shadow)}
+
+.hero{background:var(--green);color:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+.hero-label{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;opacity:.88}
+.hero-text{font-size:20px;line-height:28px;font-weight:600}
+.hero-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:16px;background:#fff;color:var(--green-d);font-weight:700;font-size:18px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#fff;border-radius:16px;padding:16px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-width:0;align-self:stretch}
+.tile .tl{font-size:13px;color:var(--muted);line-height:16px;min-height:16px}
+.tile .tv{margin-top:auto;font-size:18px;font-weight:600;line-height:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .tv.red{color:var(--red)}
+
+.list{display:flex;flex-direction:column;gap:16px}
+.bcard{
+  position:relative;display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;
+  background:var(--card);border-radius:16px;padding:16px 16px 16px 20px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;
+}
+.bcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--rail,var(--grey))}
+.bcard.red{--rail:var(--red)} .bcard.amber{--rail:var(--amber)}
+.bcard .l1{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
+.bcard .name{flex:1;font-size:18px;line-height:24px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcard .amt{flex:none;font-size:22px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bcard .amt.late{color:var(--red)}
+.bcard .st{font-size:15px;line-height:22px;color:var(--muted)}
+.bcard .st .bad{color:var(--red);font-weight:600}
+.bcard .acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;margin-top:8px}
+.lbtn{min-height:44px;padding:4px 8px;white-space:nowrap;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px;line-height:20px;color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center}
+.lbtn:active{background:var(--green-t)}
+.lbtn.pay{border-color:var(--green);color:var(--green-d)}
+.bcard.glow-green{animation:glowG 2s ease-out}
+.bcard.glow-red{animation:glowR 2s ease-out}
+@keyframes glowG{0%,65%{box-shadow:0 0 0 3px #10B981,0 0 28px 6px rgba(16,185,129,.55)}100%{box-shadow:var(--shadow)}}
+@keyframes glowR{0%,65%{box-shadow:0 0 0 3px #DC2626,0 0 28px 6px rgba(220,38,38,.5)}100%{box-shadow:var(--shadow)}}
+.clearrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:52px;padding:0 16px;border-radius:16px;background:var(--green-t);color:var(--green-d);font-weight:600;font-size:16px;text-align:left}
+.clearrow .chev{flex:none;font-size:14px}
+.ib{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);flex:none}
+.ib:active{background:var(--green-t)}
+
+/* ================= Dock ================= */
+.dock{
+  position:absolute;left:0;right:0;bottom:0;height:var(--dock);z-index:12;
+  background:#FFFDF7;
+  display:grid;grid-template-columns:1fr 88px 1fr;align-items:center;padding:0 24px;
+}
+.hint{position:absolute;left:0;right:0;bottom:var(--dock);height:var(--hint);z-index:12;background:#FFFDF7;border-top:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 16px 0;text-align:center}
+.hint .tb{font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--green)}
+.hint .try{display:block;max-width:100%;min-height:32px;font-size:15px;line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
+.hint .try.fade{opacity:0}
+.hint .try q{font-weight:600}
+.saybub{position:absolute;left:16px;right:16px;bottom:calc(var(--dock) + 8px);z-index:41;background:var(--green-d);color:#fff;border-radius:18px;padding:12px 12px 12px 16px;
+  display:flex;align-items:center;gap:8px;box-shadow:0 10px 28px rgba(10,79,58,.45);opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s}
+.saybub.show{opacity:1;transform:none}
+.saybub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--green-d)}
+.saybub .av{background:#fff;color:var(--green-d)}
+.saybub p{flex:1;min-width:0;font-size:16px;line-height:22px;font-weight:600;overflow-wrap:anywhere}
+.saybub .tundo{flex:none;min-height:44px;padding:0 12px;border-radius:12px;color:#FCD34D;font-weight:700;font-size:15px}
+.kb{width:56px;height:56px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;justify-self:start}
+.mic{
+  width:88px;height:88px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;
+  box-shadow:0 8px 20px rgba(15,107,79,.4);position:relative;justify-self:center;transition:transform .12s,background .2s;
+}
+.mic:active{transform:scale(.95)}
+.mic.listening{background:var(--green-d)}
+.mic.listening::before,.mic.listening::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--green);animation:pulse 1.4s ease-out infinite}
+.mic.listening::after{animation-delay:.7s}
+@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.55);opacity:0}}
+
+/* ================= Sheets ================= */
+.scrim{position:absolute;left:0;right:0;top:0;bottom:var(--dock);z-index:15;background:rgba(28,25,23,.45);opacity:0;transition:opacity .25s}
+.scrim.open{opacity:1}
+.scrim.lsmode{bottom:0}
+.sheet{
+  position:absolute;left:0;right:0;bottom:var(--dock);z-index:20;background:#fff;border-radius:24px 24px 0 0;
+  padding:8px 16px 24px;box-shadow:0 -8px 32px rgba(0,0,0,.2);
+  max-height:calc(100% - var(--dock) - var(--sb) - 8px);overflow-y:auto;overscroll-behavior:contain;
+  transform:translateY(calc(100% + var(--dock)));transition:transform .3s cubic-bezier(.2,.8,.2,1);
+}
+.sheet.open{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:#D6CDB8;margin:0 auto 16px}
+.mline{display:flex;gap:8px;align-items:flex-start;margin-bottom:16px}
+.mline p{flex:1;min-width:0;font-size:18px;line-height:24px;font-weight:600;white-space:pre-line;padding-top:4px}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.stitle{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+.card{background:var(--bg);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:32px}
+.kv .k{color:var(--muted);font-size:15px}
+.kv .v{font-weight:600;text-align:right;padding:0 8px;border-radius:8px;font-size:18px;line-height:32px}
+.kv .v[data-slot=buyer]{background:var(--green-t);color:var(--green-d)}
+.kv .v[data-slot=amount]{background:var(--amber-t);color:#6B4A00;font-size:24px;font-variant-numeric:tabular-nums}
+.kv .v[data-slot=days],.kv .v[data-slot=date]{background:var(--blue-t);color:var(--blue)}
+.kv .v.pop{animation:popv .6s ease}
+@keyframes popv{0%{transform:scale(1)}35%{transform:scale(1.1);box-shadow:0 0 0 4px rgba(232,163,23,.4)}100%{transform:scale(1)}}
+.note{margin-top:8px;font-size:15px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.actions{display:flex;gap:8px;margin-top:16px}
+.abtn{flex:1;min-height:64px;border-radius:16px;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;box-shadow:var(--shadow)}
+.abtn.yes{background:var(--green);color:#fff}
+.abtn.no{background:#fff;border:2px solid var(--ink);color:var(--ink)}
+.abtn.alt{background:#fff;border:1.5px solid var(--line);font-size:17px;min-height:56px;box-shadow:none}
+.abtn.pick{background:var(--green-t);color:var(--green-d);border:1.5px solid var(--green);font-size:18px;min-height:56px}
+.abtn.outline{background:#fff;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none;font-size:17px;min-height:56px}
+.pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.pickgrid.one{grid-template-columns:1fr}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row3{display:grid;grid-template-columns:32px 1fr auto;gap:16px;align-items:center;background:var(--bg);border-radius:16px;padding:16px;border:1px solid var(--line)}
+.row3 .n{width:32px;height:32px;border-radius:50%;background:var(--amber);font-weight:700;display:grid;place-items:center;font-size:15px}
+.row3 .nm{font-size:18px;font-weight:600;line-height:24px;overflow-wrap:anywhere}
+.row3 .r{text-align:right;font-variant-numeric:tabular-nums}
+.row3 .r b{display:block;font-size:18px;color:var(--red)}
+.row3 .r span{font-size:13px;color:var(--muted)}
+.xbtn{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+
+/* mini listening strip inside dialog sheets */
+.mini{display:flex;align-items:center;gap:16px;margin-top:16px;padding:16px;border-radius:16px;background:#F7F3E8;min-height:56px}
+.mini #miniText{flex:1;min-width:0;font-size:18px;line-height:24px;overflow-wrap:anywhere}
+
+/* transcript tokens */
+.tok{border-radius:8px;padding:0 8px;margin:0 -2px;font-weight:600}
+.tok.buyer{background:var(--green-t);color:var(--green-d)}
+.tok.amount{background:var(--amber-t);color:#6B4A00}
+.tok.days,.tok.date{background:var(--blue-t);color:var(--blue)}
+.fly{position:absolute;z-index:70;pointer-events:none;border-radius:8px;padding:0 8px;font-weight:600;font-size:24px;white-space:nowrap}
+.fly.buyer{background:var(--green-t);color:var(--green-d)}.fly.amount{background:var(--amber-t);color:#6B4A00}.fly.days,.fly.date{background:var(--blue-t);color:var(--blue)}
+.mini .fly{font-size:18px}
+
+/* waveform */
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:48px}
+.wave i{display:block;width:4px;height:8px;border-radius:2px;background:var(--green);opacity:.35}
+.wave.on i{opacity:1;animation:wv 1s ease-in-out infinite}
+.wave.sm{height:24px;gap:3px;flex:none}.wave.sm i{width:3px}
+@keyframes wv{0%,100%{height:8px}50%{height:var(--h,40px)}}
+.wave.sm.on i{animation-name:wvs}
+@keyframes wvs{0%,100%{height:6px}50%{height:22px}}
+
+/* listening sheet */
+.sheet.listen{bottom:0;height:85%;max-height:none;display:flex;flex-direction:column;padding:8px 16px 0;z-index:25;overflow:hidden;transform:translateY(105%)}
+.sheet.listen.open{transform:none}
+.ls-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lchip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 16px;border-radius:16px;background:var(--green-t);color:var(--green-d);font-weight:600;font-size:15px}
+.convo{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.cb{max-width:82%;padding:8px 16px;border-radius:16px;font-size:16px;line-height:24px;white-space:pre-line;overflow-wrap:anywhere}
+.cb.m{align-self:flex-start;background:var(--green-t);color:#0B3D2E;border-bottom-left-radius:4px}
+.cb.u{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.live{padding:16px 0 8px;border-top:1px solid var(--line)}
+.ttext{font-size:24px;line-height:40px;font-weight:600;min-height:80px;overflow-wrap:anywhere}
+.ttext:empty::before{content:attr(data-ph);color:#A7A196;font-weight:400}
+.ttext.interim{color:var(--muted);font-weight:400}
+.ls-foot{flex:none;height:var(--dock);display:grid;place-items:center;border-top:1px solid var(--line);margin:0 -16px}
+
+/* buyer detail */
+.dh{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.dh h3{margin:0;font-size:22px;line-height:32px;font-weight:600}
+.dbal{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:24px}
+.dbal .lb{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.dbal .big{font-size:32px;line-height:40px;font-weight:600;font-variant-numeric:tabular-nums}
+.dbal .big.late{color:var(--red)}
+.dbal .sub{font-size:15px;color:var(--muted);margin-top:8px}
+.tline{list-style:none;margin:0 0 24px;padding:0}
+.tline li{position:relative;display:flex;gap:16px;padding-bottom:16px}
+.tline li::before{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--line)}
+.tline li:last-child::before{display:none}
+.tline .dot{flex:none;width:32px;height:32px;border-radius:50%;background:#F0E7D3;display:grid;place-items:center;color:var(--ink)}
+.tline .ok .dot{background:var(--green-t);color:var(--green-d)}
+.tline .warn .dot{background:#E7E5E4;color:#57534E}
+.tline .tx{font-size:16px;line-height:24px;padding-top:4px}
+.tline .warn .tx{color:#57534E}
+.tline .dt{font-size:13px;color:var(--muted);line-height:16px;margin-top:4px}
+.dact{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dact .full{grid-column:1/-1}
+
+/* reminder voice note */
+.to{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);margin-bottom:8px}
+.chat{background:#EFE7DD;border-radius:16px;padding:16px;display:flex;justify-content:flex-end}
+.vn{background:#D9FDD3;border-radius:16px 16px 4px 16px;padding:8px 16px 8px 8px;width:100%;max-width:310px;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.vn-row{display:flex;align-items:center;gap:8px}
+.play{flex:none;width:44px;height:44px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center}
+.vn-wave{position:relative;flex:1;height:32px;min-width:0}
+.vn-wave .bars{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between}
+.vn-wave .bars i{display:block;width:3px;border-radius:2px;background:#8FB89A}
+.vn-wave .bars.fill i{background:var(--green-d)}
+.vn-wave .bars.fill{clip-path:inset(0 100% 0 0)}
+.vn.sending .vn-wave .bars.fill{animation:fillw var(--dur,12s) linear forwards}
+.vn.sent .vn-wave .bars.fill{clip-path:inset(0 0 0 0)}
+@keyframes fillw{to{clip-path:inset(0 0 0 0)}}
+.vn .dur{flex:none;font-size:13px;color:#4B5B4F;font-variant-numeric:tabular-nums}
+.vn .i-pause{display:none}.vn.sending .i-pause{display:block}.vn.sending .i-play{display:none}
+.vn-text{font-size:16px;line-height:24px;padding:8px 0 0 8px}
+.vn-meta{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:13px;color:#667781;margin-top:4px}
+.vn.sent .vn-meta{color:#2F8FD4}
+.simnote{display:flex;align-items:center;gap:8px;margin-top:16px;padding:8px 16px;border-radius:12px;background:var(--amber-t);color:#6B4A00;font-size:15px;line-height:24px}
+
+/* keypad / inputs */
+.keypad-disp{background:var(--bg);border:2px solid var(--green);border-radius:16px;min-height:64px;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;font-size:32px;font-weight:600;margin:8px 0;font-variant-numeric:tabular-nums}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keypad button{min-height:56px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:24px;font-weight:600}
+.keypad button.go{background:var(--green);color:#fff;border-color:var(--green);display:grid;place-items:center}
+.keypad button.bk{display:grid;place-items:center;color:var(--muted)}
+.inline-input{display:flex;gap:8px;margin-top:16px}
+.inline-input input{flex:1;min-width:0;min-height:56px;border-radius:16px;border:2px solid var(--line);padding:0 16px;font:inherit;background:#fff}
+.inline-input button{min-width:64px;min-height:56px;border-radius:16px;background:var(--green);color:#fff;font-weight:700;display:grid;place-items:center;padding:0 16px}
+
+/* toast / check */
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--dock) + 16px);z-index:40;background:#1F2937;color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;min-height:56px;box-shadow:0 8px 24px rgba(0,0,0,.3);overflow:hidden;opacity:0;transform:translateY(16px);transition:.25s}
+.toast.show{opacity:1;transform:none}
+.toast .tmsg{flex:1;min-width:0;display:flex;flex-direction:column;font-size:15px;line-height:24px}
+.toast .tmsg b{font-weight:600;font-size:16px}
+.toast .tmsg span{color:#D1D5DB}
+.toast .tundo{flex:none;min-height:44px;padding:0 16px;border-radius:12px;color:var(--amber);font-weight:700;font-size:16px}
+.toast .tbar{position:absolute;left:0;bottom:0;height:3px;background:var(--amber);width:100%;transform-origin:left;animation:tbar linear forwards}
+@keyframes tbar{to{transform:scaleX(0)}}
+.check{position:absolute;inset:0;z-index:50;display:grid;place-items:center;pointer-events:none}
+.check .disc{width:128px;height:128px;border-radius:50%;background:var(--green);display:grid;place-items:center;box-shadow:0 12px 40px rgba(15,107,79,.5);animation:pop .9s ease both}
+.check svg{width:72px;height:72px}
+.check path{stroke:#fff;stroke-width:9;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s .25s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.08);opacity:1}40%{transform:scale(1)}85%{opacity:1}100%{transform:scale(1);opacity:0}}
+
+/* ================= Dispute file (printable) ================= */
+#dispute{position:fixed;inset:0;z-index:100;background:rgba(28,25,23,.92);overflow:auto;padding:16px;font-family:'Noto Sans',system-ui,sans-serif;font-size:12.5px;color:#111}
+.paper{background:#fff;max-width:760px;margin:0 auto;padding:24px 32px;box-shadow:0 4px 24px rgba(0,0,0,.4);line-height:1.35;border-radius:8px}
+.paper h1{font-size:20px;margin:0 0 4px}
+.paper h2{font-size:13px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5px solid #333;padding-bottom:4px}
+.paper table{width:100%;border-collapse:collapse;font-size:12px}
+.paper th,.paper td{border:1px solid #bbb;padding:4px 8px;text-align:left;vertical-align:top;white-space:nowrap}
+.paper th{background:#f1ede2}
+.paper td.r,.paper th.r{text-align:right}
+.paper td.msg{white-space:normal;min-width:180px}
+.paper .tw{overflow-x:auto}
+.paper .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;margin:16px 0}
+.paper .meta b{display:block;font-size:10.5px;color:#555;text-transform:uppercase}
+.paper .foot{margin-top:16px;font-size:10.5px;color:#555}
+.toolbar{max-width:760px;margin:0 auto 16px;display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{min-height:48px;padding:0 24px;border-radius:12px;font-weight:700;background:var(--green);color:#fff}
+.toolbar button.alt{background:#fff;color:#111}
+@page{size:A4;margin:12mm}
+@media print{
+  body>*:not(#dispute){display:none!important}
+  body{background:#fff}
+  #dispute{position:static;background:#fff;padding:0;overflow:visible}
+  .paper{box-shadow:none;max-width:none;padding:0}
+  .toolbar{display:none}
+}
+
+/* ================= Responsive ================= */
+@media (max-width:899px){
+  .stage{flex-direction:column;justify-content:flex-start;gap:32px}
+  .panel{width:100%;max-width:560px;max-height:none;overflow:visible;padding-right:0}
+}
+@media (max-width:480px){
+  .paper td,.paper th{white-space:normal;padding:4px}.paper td.r{white-space:nowrap}
+  #dispute{padding:8px}.paper{padding:16px}.paper .meta{grid-template-columns:1fr 1fr}
+}
+@media (max-width:440px){
+  :root{--sb:0px}
+  .stage{display:block;padding:0;min-height:100dvh}
+  .device{width:100%;height:100dvh;border-radius:0;box-shadow:none}
+  .screen{border-radius:0}
+  .sbar,.island{display:none}
+  .hdr{padding-top:16px}
+  .panel{padding:24px 16px 40px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device" id="device">
+    <div class="island" aria-hidden="true"></div>
+    <div class="screen" id="screen">
+      <div class="sbar" aria-hidden="true">
+        <span id="clock">9:41</span>
+        <span class="r"><i data-lucide="signal" width="18" height="18"></i><i data-lucide="wifi" width="18" height="18"></i><i data-lucide="battery-full" width="24" height="24"></i></span>
+      </div>
+
+      <main class="scroller" id="scroller">
+        <header class="hdr" id="hdr"></header>
+        <section class="welcome" id="welcome" hidden></section>
+        <section class="hero" id="hero"></section>
+        <section class="stats" id="stats"></section>
+        <section class="list" id="list"></section>
+      </main>
+
+      <div class="hint" id="hint"><span class="tb" id="hintLbl"></span><button class="try" id="hintTry" type="button"></button></div>
+      <nav class="dock" id="dock">
+        <button class="kb" id="kbBtn" type="button"><i data-lucide="keyboard" width="26" height="26"></i></button>
+        <button class="mic" id="mic" type="button"><i data-lucide="mic" width="40" height="40"></i></button>
+        <span></span>
+      </nav>
+
+      <div class="scrim" id="scrim" hidden></div>
+      <section class="sheet" id="sDialog" hidden></section>
+      <section class="sheet" id="sDetail" hidden></section>
+      <section class="sheet" id="sType" hidden></section>
+      <section class="sheet listen" id="sListen" hidden>
+        <div class="grab"></div>
+        <div class="ls-head"><span class="lchip" id="lsLang"></span><button class="xbtn" id="lsClose" type="button"><i data-lucide="x" width="24" height="24"></i></button></div>
+        <div class="convo" id="convo"></div>
+        <div class="live"><div class="ttext" id="tText"></div><div class="wave" id="lsWave"></div></div>
+        <div class="ls-foot"><button class="mic" id="lsMic" type="button"><i data-lucide="mic" width="40" height="40"></i></button></div>
+      </section>
+
+      <div class="toast" id="toast" hidden role="status"></div>
+      <div class="saybub" id="saybub" hidden role="status" aria-live="polite"></div>
+      <div class="check" id="check" hidden><div class="disc"><svg viewBox="0 0 64 64"><path d="M14 34 l12 12 l24 -28"/></svg></div></div>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="About DueNote and guided demo">
+    <section class="intro">
+      <h1>DueNote <span>—</span> a voice collections clerk for small suppliers</h1>
+      <p>Small suppliers sell on credit and lose track of who owes what and who promised to pay. They just speak in Hindi, Gujarati or English, and DueNote records sales, sends polite reminders, remembers promises and builds a dispute file after repeated misses.</p>
+    </section>
+    <section class="story" id="story" aria-label="Guided story"></section>
+    <details class="adv" id="adv">
+      <summary>Advanced</summary>
+      <div class="advbody">
+        <div class="tools">
+          <label>Noisy-input scenario<select id="simSel"></select></label>
+          <button class="pbtn primary" id="simBtn" type="button">Simulate noisy input</button>
+          <div class="row2"><button class="pbtn" id="clockBtn" type="button">Clock +1 day</button><button class="pbtn" id="resetBtn" type="button">Reset demo data</button></div>
+        </div>
+        <section class="und"><h3>What DueNote understood (raw)</h3><pre id="understood"><span class="nl">Nothing yet. Run a step.</span></pre></section>
+      </div>
+    </details>
+  </aside>
+</div>
+<div id="dispute" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   0. Small helpers
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) { if (kid == null || kid === false) continue; e.append(kid.nodeType ? kid : document.createTextNode(String(kid))); }
+  return e;
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const addDays = (s, n) => { const d = fromISO(s); d.setDate(d.getDate() + n); return iso(d); };
+const diffDays = (a, b) => Math.round((fromISO(a) - fromISO(b)) / 86400000);
+const realToday = () => iso(new Date());
+const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+const FAST = !!navigator.webdriver || /[?&]fast\b/.test(location.search);
+const HEARD_MS = /[?&]slow\b/.test(location.search) ? 2600 : (FAST ? 250 : 1100);
+/* English-only for now: UI, replies, reminder voice notes and speech recognition all stay in English.
+   Hindi/Gujarati tables are kept intact; set LANG_LOCK = null to bring back the language switcher. */
+const LANG_LOCK = 'en';
+
+/* =====================================================================
+   1. Number words (Hindi / Gujarati / English) – parse and speak
+   ===================================================================== */
+const HI = ('ek/एक,do/दो,teen/तीन,char/चार,panch/पाँच,chhe/छह,saat/सात,aath/आठ,nau/नौ,das/दस,' +
+  'gyarah/ग्यारह,barah/बारह,terah/तेरह,chaudah/चौदह,pandrah/पंद्रह,solah/सोलह,satrah/सत्रह,atharah/अठारह,unnis/उन्नीस,' +
+  'bees/बीस,ikkis/इक्कीस,baais/बाईस,teis/तेईस,chaubis/चौबीस,pachchis/पच्चीस,chhabbis/छब्बीस,sattais/सत्ताईस,atthais/अट्ठाईस,untis/उनतीस,' +
+  'tees/तीस,ikattis/इकतीस,battis/बत्तीस,taintis/तैंतीस,chauntis/चौंतीस,paintis/पैंतीस,chhattis/छत्तीस,saintis/सैंतीस,adtis/अड़तीस,unchalis/उनतालीस,' +
+  'chalis/चालीस,iktalis/इकतालीस,bayalis/बयालीस,taintalis/तैंतालीस,chavalis/चवालीस,paintalis/पैंतालीस,chhiyalis/छियालीस,saintalis/सैंतालीस,adtalis/अड़तालीस,unchas/उनचास,' +
+  'pachas/पचास,ikyavan/इक्यावन,bavan/बावन,tirpan/तिरपन,chauvan/चौवन,pachpan/पचपन,chhappan/छप्पन,sattavan/सत्तावन,atthavan/अट्ठावन,unsath/उनसठ,' +
+  'saath/साठ,iksath/इकसठ,basath/बासठ,tirsath/तिरसठ,chausath/चौंसठ,painsath/पैंसठ,chhiyasath/छियासठ,sadsath/सड़सठ,adsath/अड़सठ,unhattar/उनहत्तर,' +
+  'sattar/सत्तर,ikhattar/इकहत्तर,bahattar/बहत्तर,tihattar/तिहत्तर,chauhattar/चौहत्तर,pachhattar/पचहत्तर,chhihattar/छिहत्तर,satahattar/सतहत्तर,athahattar/अठहत्तर,unyasi/उन्यासी,' +
+  'assi/अस्सी,ikyasi/इक्यासी,bayasi/बयासी,tirasi/तिरासी,chaurasi/चौरासी,pachasi/पचासी,chhiyasi/छियासी,sattasi/सत्तासी,atthasi/अट्ठासी,navasi/नवासी,' +
+  'nabbe/नब्बे,ikyanve/इक्यानवे,banve/बानवे,tiranve/तिरानवे,chauranve/चौरानवे,pachanve/पचानवे,chhiyanve/छियानवे,sattanve/सत्तानवे,atthanve/अट्ठानवे,ninyanve/निन्यानवे')
+  .split(',').map(e => e.split('/'));
+const HI_D = HI.map(e => e[1]);
+const GU = ('એક,બે,ત્રણ,ચાર,પાંચ,છ,સાત,આઠ,નવ,દસ,અગિયાર,બાર,તેર,ચૌદ,પંદર,સોળ,સત્તર,અઢાર,ઓગણીસ,' +
+  'વીસ,એકવીસ,બાવીસ,તેવીસ,ચોવીસ,પચીસ,છવ્વીસ,સત્તાવીસ,અઠ્ઠાવીસ,ઓગણત્રીસ,ત્રીસ,એકત્રીસ,બત્રીસ,તેત્રીસ,ચોંત્રીસ,પાંત્રીસ,છત્રીસ,સાડત્રીસ,આડત્રીસ,ઓગણચાલીસ,' +
+  'ચાલીસ,એકતાલીસ,બેતાલીસ,તેતાલીસ,ચુમ્માલીસ,પિસ્તાલીસ,છેતાલીસ,સુડતાલીસ,અડતાલીસ,ઓગણપચાસ,પચાસ,એકાવન,બાવન,ત્રેપન,ચોપન,પંચાવન,છપ્પન,સત્તાવન,અઠ્ઠાવન,ઓગણસાઠ,' +
+  'સાઠ,એકસઠ,બાસઠ,ત્રેસઠ,ચોસઠ,પાંસઠ,છાસઠ,સડસઠ,અડસઠ,અગણોતેર,સિત્તેર,એકોતેર,બોતેર,તોતેર,ચુમોતેર,પંચોતેર,છોતેર,સિત્યોતેર,ઇઠ્યોતેર,ઓગણએંસી,' +
+  'એંસી,એક્યાસી,બ્યાસી,ત્યાસી,ચોર્યાસી,પંચાસી,છ્યાસી,સત્યાસી,અઠ્યાસી,નેવ્યાસી,નેવું,એકાણું,બાણું,ત્રાણું,ચોરાણું,પંચાણું,છન્નું,સત્તાણું,અઠ્ઠાણું,નવ્વાણું').split(',');
+const EN_U = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const EN_T = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+/* K(): forgiving key so "chalis/chalees/chaalis" or "hazaar/hazar/hajar" collide on purpose */
+const isRoman = s => /^[a-z]+$/.test(s);
+function normNative(s) { return s.normalize('NFC').replace(/[़‌‍]/g, '').replace(/ँ/g, 'ं'); }
+function K(w) {
+  w = w.toLowerCase();
+  if (!isRoman(w)) return normNative(w);
+  return w.replace(/([ckgbpdj])h+/g, '$1').replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/oo/g, 'u')
+    .replace(/ii/g, 'i').replace(/uu/g, 'u').replace(/w/g, 'v').replace(/z/g, 'j').replace(/c/g, 'k')
+    .replace(/y/g, 'i').replace(/(.)\1+/g, '$1');
+}
+const kw = (...w) => new Set(w.map(K));
+const ps = (...w) => new Set(w.map(x => normNative(x.toLowerCase())));
+/* membership incl. native-script words with glued suffixes (e.g. "હજારનો") */
+function inG(S, t) {
+  const k = K(t);
+  if (S.has(k)) return true;
+  if (!isRoman(k)) for (let i = k.length - 1; i >= 3; i--) if (S.has(k.slice(0, i))) return true;
+  return false;
+}
+const lookupG = (M, t) => {
+  const k = K(t);
+  if (M.has(k)) return M.get(k);
+  if (!isRoman(k)) for (let i = k.length - 1; i >= 3; i--) if (M.has(k.slice(0, i))) return M.get(k.slice(0, i));
+  return undefined;
+};
+
+const NUMMAP = new Map();
+const addNum = (w, v) => NUMMAP.set(K(w), v);
+HI.forEach(([r, d], i) => { addNum(r, i + 1); addNum(d, i + 1); });
+GU.forEach((w, i) => addNum(w, i + 1));
+for (let i = 1; i < 20; i++) addNum(EN_U[i], i);
+for (let t = 2; t < 10; t++) addNum(EN_T[t], t * 10);
+[['dedh', 1.5], ['डेढ़', 1.5], ['ડોઢ', 1.5], ['dhai', 2.5], ['ढाई', 2.5], ['અઢી', 2.5], ['nav', 9], ['dus', 10], ['do', 2], ['paanch', 5]].forEach(([w, v]) => addNum(w, v));
+const MUL = new Map();
+[[100, 'hundred', 'sau', 'सौ', 'સો'],
+ [1000, 'thousand', 'hazaar', 'hazar', 'hajar', 'hajaar', 'k', 'हज़ार', 'हजार', 'હજાર'],
+ [100000, 'lakh', 'lakhs', 'lac', 'laakh', 'लाख', 'લાખ'],
+ [10000000, 'crore', 'karod', 'करोड़', 'કરોડ']].forEach(([v, ...ws]) => ws.forEach(w => MUL.set(K(w), v)));
+
+function words99(n, lang) {
+  if (lang === 'en') { if (n < 20) return EN_U[n]; const t = EN_T[Math.floor(n / 10)], u = n % 10; return u ? t + ' ' + EN_U[u] : t; }
+  return (lang === 'hi' ? HI_D : GU)[n - 1];
+}
+function numWords(n, lang) {
+  n = Math.round(n);
+  if (n === 0) return { hi: 'शून्य', gu: 'શૂન્ય', en: 'zero' }[lang];
+  const U = {
+    hi: { c: 'करोड़', l: 'लाख', t: 'हज़ार', h: 'सौ' },
+    gu: { c: 'કરોડ', l: 'લાખ', t: 'હજાર', h: 'સો' },
+    en: { c: 'crore', l: 'lakh', t: 'thousand', h: 'hundred' }
+  }[lang];
+  const parts = [];
+  const cr = Math.floor(n / 1e7); n %= 1e7;
+  const la = Math.floor(n / 1e5); n %= 1e5;
+  const th = Math.floor(n / 1e3); n %= 1e3;
+  const hu = Math.floor(n / 100); const rest = n % 100;
+  if (cr) parts.push((cr < 100 ? words99(cr, lang) : String(cr)) + ' ' + U.c);
+  if (la) parts.push(words99(la, lang) + ' ' + U.l);
+  if (th) parts.push(words99(th, lang) + ' ' + U.t);
+  if (hu) parts.push(words99(hu, lang) + ' ' + U.h);
+  if (rest) parts.push(words99(rest, lang));
+  return parts.join(' ');
+}
+
+/* =====================================================================
+   2. Keyword sets & intent detection
+   ===================================================================== */
+const YES = ps('haan', 'han', 'ha', 'haa', 'haanji', 'hanji', 'ji', 'jee', 'sahi', 'sahee', 'theek', 'thik', 'ok', 'okay', 'yes', 'yeah', 'yep', 'correct', 'right', 'sure', 'bilkul', 'हाँ', 'हां', 'हा', 'जी', 'सही', 'ठीक', 'बिल्कुल', 'हाँजी', 'હા', 'હાં', 'સાચું', 'બરાબર', 'ઠીક', 'હાજી');
+const NO = ps('nahi', 'nahin', 'nahee', 'nai', 'nhi', 'no', 'nope', 'na', 'galat', 'cancel', 'mat', 'नहीं', 'नही', 'ना', 'गलत', 'मत', 'ના', 'નહીં', 'નહિ', 'ખોટું', 'ખોટુ', 'રદ');
+const SALE = kw('maal', 'saman', 'saaman', 'bech', 'becha', 'bechna', 'bika', 'sale', 'sales', 'sold', 'sell', 'invoice', 'bill', 'billing', 'goods', 'credit', 'udhar', 'udhaar', 'माल', 'सामान', 'बेचा', 'बिक्री', 'सेल', 'उधार', 'क्रेडिट', 'ઇનવોઇસ', 'માલ', 'વેચ્યો', 'વેચ્યું', 'વેચાણ', 'સેલ', 'ઉધાર', 'ક્રેડિટ');
+const PAY = kw('diye', 'diya', 'paid', 'pay', 'payment', 'mila', 'mile', 'mili', 'aaye', 'aaya', 'aayi', 'received', 'receive', 'jama', 'bhugtan', 'chukaya', 'chukaye', 'दिए', 'दिये', 'दिया', 'आए', 'आया', 'मिले', 'मिला', 'जमा', 'भुगतान', 'चुकाए', 'चुकाया', 'पेमेंट', 'ચૂકવ્યા', 'ચૂકવ્યું', 'ચૂકવી', 'આપ્યા', 'આપી', 'જમા', 'મળ્યા', 'પેમેન્ટ');
+const OVERDUE = kw('baaki', 'baki', 'bakaya', 'overdue', 'pending', 'outstanding', 'late', 'kiska', 'kiske', 'kisse', 'kitna', 'owes', 'owe', 'due', 'बाकी', 'बकाया', 'किसका', 'किसके', 'कितना', 'બાકી', 'કોનું', 'કોનો', 'કોના', 'કેટલું');
+const REMIND = kw('yaad', 'remind', 'reminder', 'reminders', 'tagada', 'याद', 'तकादा', 'રિમાઇન્ડર', 'યાદ');
+const SAID = kw('kaha', 'kahaa', 'kehta', 'kehti', 'bola', 'boli', 'said', 'says', 'told', 'कहा', 'बोला', 'बोली', 'કહ્યું', 'કહ્યુ', 'કીધું', 'કીધુ');
+const FUTURE = kw('dega', 'dege', 'degi', 'denge', 'dunga', 'dungi', 'pay', 'will', 'dene', 'देगा', 'देगी', 'देंगे', 'दूँगा', 'આપશે', 'આપીશ');
+const PROMISE = kw('promise', 'promised', 'vaada', 'vada', 'wada', 'vayda', 'वादा', 'वायदा', 'વાયદો', 'વાયદા');
+const UNDO = kw('undo', 'अनडू', 'અનડુ');
+const LAST = kw('last', 'pichla', 'pichhla', 'pichle', 'पिछला', 'पिछले', 'પાછલું', 'છેલ્લું', 'chhelu');
+const REMOVE = kw('hata', 'hatao', 'hatado', 'delete', 'cancel', 'remove', 'mita', 'mitao', 'हटा', 'हटाओ', 'हटाइए', 'मिटा', 'मिटाओ', 'કાઢી', 'કાઢો', 'કાઢ', 'ડિલીટ');
+const DAYW = kw('din', 'dino', 'day', 'days', 'divas', 'दिन', 'दिनों', 'દિવસ');
+const CREDITW = kw('credit', 'udhar', 'udhaar', 'udhari', 'उधार', 'उधारी', 'क्रेडिट', 'ઉધાર', 'ઉધારી', 'ક્રેડિટ');
+const CURR = kw('rs', 'rupaye', 'rupees', 'rupee', 'rupay', 'rupiya', 'rupya', 'रुपये', 'रुपए', 'रुपया', 'रुपयों', 'રૂપિયા');
+const MONTHW = kw('mahine', 'mahina', 'month', 'months', 'महीने', 'महीना', 'મહિના', 'મહિનાની');
+const WEEKW = kw('hafte', 'hafta', 'haphte', 'week', 'weeks', 'हफ्ते', 'हफ्ता', 'અઠવાડિયા', 'અઠવાડિયું');
+const DATEW = kw('tarikh', 'tareekh', 'date', 'तारीख', 'તારીખ');
+const INW = kw('mein', 'me', 'mai', 'andar', 'baad', 'in', 'within', 'में', 'अंदर', 'बाद', 'માં', 'અંદર');
+const CASHW = kw('cash', 'nakad', 'nagad', 'turant', 'नकद', 'तुरंत', 'રોકડ');
+const JOINW = kw('aur', 'and', 'ane', 'और', 'અને');
+const TODAYW = kw('aaj', 'today', 'आज', 'આજે', 'આજ');
+const KALW = kw('kal', 'कल', 'કાલે', 'કાલ');
+const TOMW = kw('tomorrow');
+const YESTW = kw('yesterday');
+const PARSOW = kw('parso', 'parson', 'परसों', 'परसो');
+const FIRSTW = kw('pehla', 'pehle', 'pahela', 'first', 'पहला', 'पहले', 'પહેલું', 'પહેલો');
+const SECONDW = kw('doosra', 'dusra', 'doosre', 'dusre', 'second', 'दूसरा', 'दूसरे', 'બીજું', 'બીજો');
+const THIRDW = kw('teesra', 'third', 'तीसरा', 'ત્રીજું');
+const HIROM = kw('ko', 'ka', 'ki', 'ke', 'ne', 'hai', 'hain', 'diya', 'diye', 'kiska', 'kisko', 'baaki', 'baki', 'aaj', 'kal', 'dilao', 'kaha', 'dega', 'denge', 'haan', 'nahi', 'maal', 'bhejo', 'kitna', 'kitne', 'din', 'mujhe', 'mera', 'sahi', 'theek', 'tak', 'se', 'paisa', 'rupaye', 'likho', 'batao', 'yaad');
+const GUROM = kw('chhe', 'che', 'nathi', 'ketlu', 'aapo', 'aapyo', 'aapyu', 'tame', 'mane', 'shu', 'su', 'kem', 'kone', 'nu', 'ni', 'thi', 'sudhi', 'divas', 'aapshe', 'kidhu', 'kahyu', 'saru', 'maal');
+const ENW = kw('the', 'to', 'sold', 'paid', 'pay', 'today', 'who', 'owes', 'owe', 'remind', 'from', 'will', 'he', 'she', 'said', 'by', 'on', 'days', 'credit', 'worth', 'of', 'yes', 'no', 'please', 'how', 'much', 'is', 'are', 'what', 'undo', 'last', 'overdue', 'pending', 'friday', 'monday', 'tuesday', 'wednesday', 'thursday', 'saturday', 'sunday', 'on');
+
+const WD = new Map();
+[[0, 'sunday', 'ravivar', 'raviwar', 'itwar', 'itvar', 'रविवार', 'इतवार', 'રવિવાર'],
+ [1, 'monday', 'somvar', 'somwar', 'सोमवार', 'સોમવાર'],
+ [2, 'tuesday', 'mangalvar', 'mangalwar', 'मंगलवार', 'મંગળવાર'],
+ [3, 'wednesday', 'budhvar', 'budhwar', 'बुधवार', 'બુધવાર'],
+ [4, 'thursday', 'guruvar', 'guruwar', 'veervar', 'virvar', 'brihaspativar', 'गुरुवार', 'वीरवार', 'ગુરુવાર'],
+ [5, 'friday', 'shukravar', 'shukrawar', 'shukrvar', 'शुक्रवार', 'શુક્રવાર'],
+ [6, 'saturday', 'shanivar', 'shaniwar', 'शनिवार', 'શનિવાર']].forEach(([n, ...ws]) => ws.forEach(w => WD.set(K(w), n)));
+
+/* =====================================================================
+   3. Tokenising, number runs, fuzzy buyer matching
+   ===================================================================== */
+function normDigits(s) {
+  return s.replace(/[०-९]/g, c => c.charCodeAt(0) - 0x966).replace(/[૦-૯]/g, c => c.charCodeAt(0) - 0xAE6);
+}
+function tokenize(text) {
+  let t = normDigits(String(text)).toLowerCase();
+  t = t.replace(/(\d),(?=\d)/g, '$1');
+  t = t.replace(/(\d+(?:\.\d+)?)\s*k\b/g, '$1 k ');
+  t = t.replace(/₹/g, ' rs ').replace(/\b(rs|inr)\b\.?/g, ' rs ');
+  t = t.replace(/[^\p{L}\p{M}\p{N}.]+/gu, ' ');
+  return t.split(/\s+/).map(x => x.replace(/^\.+|\.+$/g, '')).filter(Boolean);
+}
+function classify(tokens) {
+  return tokens.map((raw, i) => {
+    if (/^\d+(\.\d+)?$/.test(raw)) return { raw, i, type: 'num', val: parseFloat(raw), digit: true };
+    const m = lookupG(MUL, raw);
+    if (m !== undefined) return { raw, i, type: 'mul', val: m };
+    const n = lookupG(NUMMAP, raw);
+    if (n !== undefined) return { raw, i, type: 'num', val: n, digit: false };
+    return { raw, i, type: 'other' };
+  });
+}
+function numberRuns(cls) {
+  const runs = []; let cur = null;
+  const push = () => { if (cur && cur.items.length) runs.push(cur); cur = null; };
+  for (const c of cls) {
+    if (c.type === 'num' || c.type === 'mul') {
+      if (cur && c.type === 'num' && cur.last === 'num' && (c.digit || cur.lastDigit)) push();
+      if (!cur) cur = { items: [], start: c.i, end: c.i, last: null, lastDigit: false, hasDigit: false };
+      cur.items.push(c); cur.end = c.i; cur.last = c.type; cur.lastDigit = !!c.digit; if (c.digit) cur.hasDigit = true;
+    } else if (cur && inG(JOINW, c.raw)) { /* keep run alive over "aur / and" */ }
+    else push();
+  }
+  push();
+  return runs;
+}
+function evalRun(items) {
+  let total = 0, cur = 0, sawMul = false;
+  for (const it of items) {
+    if (it.type === 'num') cur += it.val;
+    else { sawMul = true; if (it.val === 100) cur = (cur || 1) * 100; else { total += (cur || 1) * it.val; cur = 0; } }
+  }
+  return { value: total + cur, sawMul };
+}
+
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function tokMatch(a, b) {
+  if (a === b) return true;
+  if (!isRoman(a) || !isRoman(b)) return b.length >= 3 && a.startsWith(b) && a.length - b.length <= 4;
+  const L = Math.max(a.length, b.length);
+  if (Math.min(a.length, b.length) < 4) return false;
+  const d = lev(a, b);
+  return L >= 7 ? d <= 2 : L >= 5 ? d <= 1 : false;
+}
+/* Returns {status:'one'|'many'|'none', ids:[...]}. Never guesses: partial matches that are not
+   unique or do not contain the first name part are "none"/"many". */
+function matchBuyers(tokens) {
+  const keys = tokens.map(K);
+  const res = [];
+  for (const b of S.buyers) {
+    let hit = 0, first = false;
+    b.parts.forEach((alts, idx) => {
+      const ok = alts.some(a => { const ka = K(a); return keys.some(t => tokMatch(t, ka)); });
+      if (ok) { hit++; if (idx === 0) first = true; }
+    });
+    if (hit) res.push({ id: b.id, score: hit / b.parts.length, first });
+  }
+  if (!res.length) return { status: 'none', ids: [] };
+  const full = res.filter(r => r.score === 1);
+  if (full.length === 1) return { status: 'one', ids: [full[0].id] };
+  if (full.length > 1) return { status: 'many', ids: full.map(r => r.id) };
+  const max = Math.max(...res.map(r => r.score));
+  const top = res.filter(r => r.score === max);
+  if (top.length === 1 && top[0].first) return { status: 'one', ids: [top[0].id] };
+  if (top.some(r => r.first)) return { status: 'many', ids: top.filter(r => r.first).map(r => r.id) };
+  return { status: 'none', ids: [] };
+}
+
+function wdOf(t) { return lookupG(WD, t); }
+function parseDate(tokens, mode) {
+  const t0 = today(); const wd0 = fromISO(t0).getDay();
+  for (const t of tokens) {
+    const w = wdOf(t);
+    if (w != null) {
+      if (mode === 'future') return addDays(t0, ((w - wd0 + 7) % 7) || 7);
+      return addDays(t0, -((wd0 - w + 7) % 7));
+    }
+  }
+  const sign = mode === 'future' ? 1 : -1;
+  for (const t of tokens) {
+    if (inG(PARSOW, t)) return addDays(t0, 2 * sign);
+    if (inG(KALW, t)) return addDays(t0, sign);
+    if (inG(TOMW, t)) return addDays(t0, 1);
+    if (inG(YESTW, t)) return addDays(t0, -1);
+    if (inG(TODAYW, t)) return t0;
+  }
+  return null;
+}
+function domToDate(dom, mode) {
+  const t0 = today(); const d = fromISO(t0);
+  let cand = new Date(d.getFullYear(), d.getMonth(), dom, 12);
+  if (mode === 'future' && iso(cand) < t0) cand = new Date(d.getFullYear(), d.getMonth() + 1, dom, 12);
+  if (mode === 'past' && iso(cand) > t0) cand = new Date(d.getFullYear(), d.getMonth() - 1, dom, 12);
+  return iso(cand);
+}
+
+function detectIntent(tokens) {
+  const any = S_ => tokens.some(t => inG(S_, t));
+  const dateWord = parseDate(tokens, 'future') && tokens.some(t => wdOf(t) != null);
+  if (any(PROMISE) || (any(SAID) && (any(FUTURE) || dateWord))) return 'promise';
+  if (any(REMIND)) return 'reminder';
+  if (any(SALE)) return 'sale';
+  if (any(PAY)) return 'payment';
+  if (any(OVERDUE)) return 'overdue';
+  return null;
+}
+function detectUndo(tokens) {
+  const any = S_ => tokens.some(t => inG(S_, t));
+  return any(UNDO) || (any(LAST) && any(REMOVE));
+}
+function detectLang(text) {
+  const dev = (text.match(/[ऀ-ॿ]/g) || []).length;
+  const gu = (text.match(/[઀-૿]/g) || []).length;
+  const lat = (text.match(/[A-Za-z]/g) || []).length;
+  if (dev > gu && dev >= lat * 0.3 && dev > 1) return 'hi';
+  if (gu > dev && gu >= lat * 0.3 && gu > 1) return 'gu';
+  const toks = tokenize(text);
+  let sh = 0, sg = 0, se = 0;
+  toks.forEach(t => { if (!isRoman(K(t))) return; if (inG(HIROM, t)) sh++; if (inG(GUROM, t)) sg++; if (inG(ENW, t)) se++; });
+  const max = Math.max(sh, sg, se);
+  if (!max) return null;
+  const winners = [['hi', sh], ['gu', sg], ['en', se]].filter(x => x[1] === max).map(x => x[0]);
+  if (winners.length === 1) return winners[0];
+  return winners.includes(S.lang) ? S.lang : null;
+}
+
+function buildSpans(text, tokens, roles) {
+  const chunks = String(text).split(/(\s+)/); const spans = []; let ti = 0;
+  for (const ch of chunks) {
+    if (!ch) continue;
+    if (/^\s+$/.test(ch)) { spans.push({ text: ch, role: null }); continue; }
+    const n = tokenize(ch).length; let role = null;
+    for (let k = ti; k < ti + n; k++) if (roles[k]) { role = roles[k]; break; }
+    ti += n; spans.push({ text: ch, role });
+  }
+  return ti === tokens.length ? spans : [{ text: String(text), role: null }];
+}
+function analyze(text, expect) {
+  const tokens = tokenize(text);
+  const cls = classify(tokens);
+  const runs = numberRuns(cls);
+  const roles = new Array(tokens.length).fill(null);
+  const mark = (idxs, role, force) => idxs.forEach(i => { if (i != null && i >= 0 && i < roles.length && (force || !roles[i])) roles[i] = role; });
+  const out = {
+    text, tokens, intent: detectIntent(tokens), undo: detectUndo(tokens),
+    yes: tokens.some(t => YES.has(normNative(t))), no: tokens.some(t => NO.has(normNative(t))),
+    amount: null, days: null, dom: null, inDays: null, date: null, buyers: null, ordinal: null
+  };
+  const amounts = [], bares = [];
+  for (const r of runs) {
+    const v = evalRun(r.items); const idxs = r.items.map(x => x.i);
+    const prev = tokens[r.start - 1], next = tokens[r.end + 1], next2 = tokens[r.end + 2];
+    if (next && inG(DAYW, next)) {
+      if (next2 && inG(INW, next2)) out.inDays = v.value;
+      if (out.days == null) out.days = v.value;
+      mark(idxs, 'days'); mark([r.end + 1], 'days');
+    } else if (next && inG(MONTHW, next)) { if (out.days == null) out.days = v.value * 30; mark(idxs, 'days'); mark([r.end + 1], 'days'); }
+    else if (next && inG(WEEKW, next)) { if (out.days == null) out.days = v.value * 7; mark(idxs, 'days'); mark([r.end + 1], 'days'); }
+    else if (next && inG(DATEW, next)) { out.dom = v.value; mark(idxs, 'date'); mark([r.end + 1], 'date'); }
+    else if (prev && inG(CREDITW, prev) && v.value <= 365 && out.days == null) { out.days = v.value; mark(idxs, 'days'); }
+    else if (r.hasDigit || v.sawMul || (next && inG(CURR, next))) { amounts.push({ v: v.value, idxs }); mark(idxs, 'amount'); if (next && inG(CURR, next)) mark([r.end + 1], 'amount'); }
+    else bares.push({ v: v.value, idxs });
+  }
+  out.amount = amounts.length ? amounts[0].v : null;
+  if (tokens.some(t => inG(CASHW, t)) && out.days == null) { out.days = 0; tokens.forEach((t, i) => { if (inG(CASHW, t)) mark([i], 'days'); }); }
+  if (expect === 'amount' && out.amount == null && bares.length) { out.amount = bares[0].v; mark(bares[0].idxs, 'amount'); }
+  if (expect === 'days' && out.days == null) {
+    if (amounts.length) { out.days = amounts[0].v; out.amount = null; mark(amounts[0].idxs, 'days', true); }
+    else if (bares.length) { out.days = bares[0].v; mark(bares[0].idxs, 'days'); }
+  }
+  out.dateFuture = parseDate(tokens, 'future');
+  out.datePast = parseDate(tokens, 'past');
+  if (out.dom != null) { out.dateFuture = out.dateFuture || domToDate(out.dom, 'future'); out.datePast = out.datePast || domToDate(out.dom, 'past'); }
+  if (out.inDays != null && !out.dateFuture) out.dateFuture = addDays(today(), out.inDays);
+  if (out.intent !== 'overdue') tokens.forEach((t, i) => { if (wdOf(t) != null || inG(PARSOW, t) || inG(KALW, t) || inG(TOMW, t) || inG(YESTW, t) || inG(TODAYW, t)) mark([i], 'date'); });
+  out.buyers = matchBuyers(tokens);
+  if (out.buyers.status !== 'none') {
+    const alts = out.buyers.ids.flatMap(id => buyer(id).parts.flat().map(K));
+    tokens.forEach((t, i) => { const k = K(t); if (alts.some(a => tokMatch(k, a))) mark([i], 'buyer'); });
+  }
+  if (tokens.some(t => inG(FIRSTW, t))) out.ordinal = 0;
+  else if (tokens.some(t => inG(SECONDW, t))) out.ordinal = 1;
+  else if (tokens.some(t => inG(THIRDW, t))) out.ordinal = 2;
+  out.roles = roles; out.spans = buildSpans(text, tokens, roles);
+  return out;
+}
+const synth_p = over => Object.assign(analyze(''), over);
+
+/* =====================================================================
+   4. Data store (localStorage)
+   ===================================================================== */
+const KEY = 'duenote_v3';
+let S;
+const today = () => addDays(realToday(), S ? S.offset || 0 : 0);
+
+function seed() {
+  const t = realToday(); const d = n => addDays(t, n);
+  const mk = (id, lang, ...parts) => ({ id, lang, parts });
+  const o = {
+    v: 1, lang: LANG_LOCK || 'hi', offset: 0, seq: 1000,
+    buyers: [
+      mk('b1', 'hi', ['gupta', 'गुप्ता', 'ગુપ્તા'], ['traders', 'ट्रेडर्स', 'ટ્રેડર્સ', 'ट्रेडर', 'ટ્રેડર']),
+      mk('b2', 'hi', ['gupta', 'गुप्ता', 'ગુપ્તા'], ['steel', 'स्टील', 'સ્ટીલ']),
+      mk('b3', 'gu', ['shah', 'शाह', 'શાહ'], ['packaging', 'पैकेजिंग', 'પેકેજિંગ']),
+      mk('b4', 'gu', ['patel', 'पटेल', 'પટેલ'], ['auto', 'ऑटो', 'ઓટો'], ['parts', 'पार्ट्स', 'પાર્ટ્સ']),
+      mk('b5', 'en', ['mehta', 'मेहता', 'મહેતા'], ['plastics', 'प्लास्टिक्स', 'પ્લાસ્ટિક્સ']),
+      mk('b6', 'hi', ['sharma', 'शर्मा', 'શર્મા'], ['hardware', 'हार्डवेयर', 'હાર્ડવેર'])
+    ],
+    invoices: [
+      { id: 'INV-001', buyerId: 'b1', date: d(-120), days: 30, due: d(-90), amount: 30000, seq: 1 },
+      { id: 'INV-002', buyerId: 'b3', date: d(-70), days: 15, due: d(-55), amount: 25000, seq: 2 },
+      { id: 'INV-003', buyerId: 'b6', date: d(-30), days: 15, due: d(-15), amount: 12000, seq: 3 },
+      { id: 'INV-004', buyerId: 'b1', date: d(-55), days: 30, due: d(-25), amount: 60000, seq: 4 },
+      { id: 'INV-005', buyerId: 'b4', date: d(-50), days: 30, due: d(-20), amount: 45000, seq: 5 },
+      { id: 'INV-006', buyerId: 'b5', date: d(-40), days: 30, due: d(-10), amount: 35000, seq: 6 },
+      { id: 'INV-007', buyerId: 'b2', date: d(-25), days: 30, due: d(5), amount: 45000, seq: 7 }
+    ],
+    payments: [
+      { id: 'PAY-001', buyerId: 'b1', amount: 30000, date: d(-85), alloc: [{ invoiceId: 'INV-001', amt: 30000 }], seq: 8 },
+      { id: 'PAY-002', buyerId: 'b3', amount: 25000, date: d(-50), alloc: [{ invoiceId: 'INV-002', amt: 25000 }], seq: 9 },
+      { id: 'PAY-003', buyerId: 'b6', amount: 12000, date: d(-12), alloc: [{ invoiceId: 'INV-003', amt: 12000 }], seq: 10 }
+    ],
+    reminders: [
+      { id: 'REM-001', buyerId: 'b4', date: d(-30), lang: 'gu', text: 'નમસ્તે પટેલ ઓટો પાર્ટ્સ. તમારા પૈતાલીસ હજાર રૂપિયા બાકી છે. કૃપા કરીને જલદી ચૂકવી દેજો. આભાર.', seq: 11 },
+      { id: 'REM-002', buyerId: 'b4', date: d(-15), lang: 'gu', text: 'નમસ્તે પટેલ ઓટો પાર્ટ્સ. તમારા પૈતાલીસ હજાર રૂપિયા બાકી છે. કૃપા કરીને જલદી ચૂકવી દેજો. આભાર.', seq: 12 },
+      { id: 'REM-003', buyerId: 'b1', date: d(-20), lang: 'hi', text: 'नमस्ते गुप्ता ट्रेडर्स जी। आपके साठ हज़ार रुपये बाकी हैं। कृपया जल्दी भुगतान कर दीजिए। धन्यवाद।', seq: 13 },
+      { id: 'REM-004', buyerId: 'b5', date: d(-5), lang: 'en', text: 'Hello Mehta Plastics. Thirty five thousand rupees are pending with us. Please pay soon. Thank you.', seq: 14 }
+    ],
+    promises: [
+      { id: 'PRM-001', buyerId: 'b4', date: d(-12), created: d(-18), amountDue: 45000, seq: 15 },
+      { id: 'PRM-002', buyerId: 'b4', date: d(-5), created: d(-9), amountDue: 45000, seq: 16 },
+      { id: 'PRM-003', buyerId: 'b1', date: d(-3), created: d(-8), amountDue: 60000, seq: 17 },
+      { id: 'PRM-004', buyerId: 'b5', date: d(0), created: d(-3), amountDue: 35000, seq: 18 }
+    ],
+    history: []
+  };
+  if (LANG_LOCK === 'en') {
+    const en = { b4: 'Hello Patel Auto Parts. Forty five thousand rupees are pending with us. Please pay soon. Thank you.', b1: 'Hello Gupta Traders. Sixty thousand rupees are pending with us. Please pay soon. Thank you.' };
+    o.reminders.forEach(r => { if (en[r.buyerId]) { r.text = en[r.buyerId]; r.lang = 'en'; } });
+  }
+  return o;
+}
+function load() {
+  let o = null;
+  try { const raw = localStorage.getItem(KEY); if (raw) { const x = JSON.parse(raw); if (x && x.v === 1) o = x; } } catch (e) { /* storage blocked */ }
+  o = o || seed();
+  if (LANG_LOCK) o.lang = LANG_LOCK;
+  return o;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+S = load();
+
+const buyer = id => S.buyers.find(b => b.id === id);
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+const bnIn = (b, l) => b.parts.map(p => l === 'hi' ? p[1] : l === 'gu' ? p[2] : cap(p[0])).join(' ');
+const bn = b => bnIn(b, S.lang);
+const paidOf = inv => S.payments.reduce((s, p) => s + ((p.alloc.find(a => a.invoiceId === inv.id) || {}).amt || 0), 0);
+const balOf = inv => inv.amount - paidOf(inv);
+const invoicesOf = id => S.invoices.filter(i => i.buyerId === id);
+const buyerBal = id => invoicesOf(id).reduce((s, i) => s + balOf(i), 0);
+const overdueOf = id => invoicesOf(id).filter(i => balOf(i) > 0 && i.due < today());
+const lateDays = id => { const o = overdueOf(id); return o.length ? Math.max(...o.map(i => diffDays(today(), i.due))) : 0; };
+const overdueAmt = id => overdueOf(id).reduce((s, i) => s + balOf(i), 0);
+const usualInvoice = id => { const l = invoicesOf(id); return l.length ? l.reduce((s, i) => s + i.amount, 0) / l.length : null; };
+function pStatus(p) {
+  const paid = S.payments.filter(x => x.buyerId === p.buyerId && x.seq > p.seq && x.date <= p.date).reduce((s, x) => s + x.amount, 0);
+  if (paid >= p.amountDue) return 'kept';
+  return p.date < today() ? 'broken' : 'open';
+}
+const promisesOf = id => S.promises.filter(p => p.buyerId === id);
+const brokenCount = id => promisesOf(id).filter(p => pStatus(p) === 'broken').length;
+const nextSeq = () => ++S.seq;
+const nextId = (pre, arr) => `${pre}-${String(arr.length + 1).padStart(3, '0')}`;
+
+/* =====================================================================
+   5. Language strings
+   ===================================================================== */
+const L = {
+  hi: {
+    langName: 'हिन्दी', segL: 'हि', savedT: 'सेव हो गया', greet: n => `नमस्ते, ${n}`, heroLabel: 'आज का काम',
+    heroBroken: (b, n, a) => `${b} का वादा ${n > 1 ? n + ' बार ' : ''}टूटा। ${a} बाकी है।`,
+    heroLate: (b, d, a) => `${b} का ${a} ${d} दिन से बाकी है।`,
+    heroNone: 'आज कोई काम बाकी नहीं। सब ठीक है।', heroBtn: 'रिमाइंडर भेजें',
+    stOverdue: 'लेट बाकी', stWeek: 'इस हफ़्ते देय', stProm: 'आज के वादे',
+    stLate: n => `${n} दिन लेट`, stDue: n => `${n} दिन में देय`, stClear: 'हिसाब साफ़', stPromise: d => `${d} का वादा`,
+    stBroken: d => `${d} का वादा टूटा`, stBrokenN: n => `वादा ${n} बार टूटा`, stToday: 'आज देने का वादा',
+    aRemind: 'रिमाइंडर', aPaid: 'पेमेंट आया', aKb: 'लिखकर बताइए', aMic: 'बोलने के लिए दबाइए',
+    lsSay: 'बोलिए…', lsClose: 'बंद करें', undoB: 'पूर्ववत',
+    dBal: 'बाकी रकम', dTime: 'हिसाब का सफ़र', dEmpty: 'अभी कुछ दर्ज नहीं',
+    evDel: (a, d) => `माल दिया · ${a} · ${d} दिन क्रेडिट`, evRem: 'रिमाइंडर वॉइस नोट भेजा', evProm: d => `वादा लिया: ${d} तक`, evMiss: () => 'वादा टूटा', evPay: a => `${a} मिले`,
+    bRemind: 'रिमाइंडर भेजें', bPay: 'पेमेंट दर्ज करें', bDispute: 'विवाद फ़ाइल',
+    vnSim: 'सिमुलेटेड — कोई असली संदेश नहीं भेजा गया', bSend: 'भेजो', bChange: 'बदलो',
+    draft2: (b, a) => `${b} जी, ${a} रुपये बाकी हैं। कृपया भुगतान कर दीजिए। धन्यवाद।`,
+    wd: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
+    mo: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
+    total: 'कुल बाकी', lateB: n => `${n} खरीदार लेट`, tap: 'बोलने के लिए दबाइए', listening: 'सुन रहा हूँ…',
+    type: '⌨ लिखकर बताइए', undo: '↩ पिछला हटाइए', you: 'आप', hintYou: 'आपकी आवाज़ यहाँ दिखेगी…',
+    yes: 'हाँ', no: 'नहीं', ok: 'ठीक है', cancel: 'रद्द करें', close: 'बंद करें', search: 'खोजें',
+    daysLate: n => `${n} दिन लेट`, dueIn: n => `${n} दिन में देय`, clear: 'हिसाब साफ़', promiseB: d => `वादा: ${d}`,
+    brokenB: n => `वादा टूटा ×${n}`, dispute: 'विवाद फ़ाइल', followup: 'फ़ॉलो-अप',
+    kBuyer: 'खरीदार', kAmount: 'रकम', kCredit: 'क्रेडिट', kDate: 'तारीख', kDue: 'देय तारीख', kBal: 'बाकी', kPromise: 'वादा', kLate: 'लेट',
+    typePh: 'यहाँ लिखिए…', demoTag: 'डेमो', nDays: n => `${n} दिन`,
+    chips: { sale: 'सेल लिखो', overdue: 'किसका बाकी?', remind: 'रिमाइंडर भेजो', promise: 'वादा लिखो', payment: 'पेमेंट आया' },
+    demo: { sale: 'Gupta Traders ko 40,000 ka maal diya, 30 din ka credit', overdue: 'Aaj kiska paisa baaki hai?', remind: 'Gupta ko yaad dilao', promise: 'Gupta ne kaha Friday tak dega', payment: 'Gupta ne 20,000 diye' },
+    tSale: 'बिक्री की पुष्टि', tPay: 'पेमेंट की पुष्टि', tPromise: 'वादे की पुष्टि', tRem: 'रिमाइंडर का संदेश', tBuyer: 'कौन सा खरीदार?', tAmount: 'कितनी रकम?', tDays: 'कितने दिन का क्रेडिट?', tDate: 'किस तारीख तक?',
+    tBrief: 'आज बाकी', tBig: 'बड़ी रकम – दोबारा देखिए', tNote: 'वॉइस नोट (डेमो)', keypad: '🔢 अंक दबाइए', speakAns: 'बोलकर जवाब दें', pickDay: 'दिन चुनिए', followFlag: 'फ़ॉलो-अप तय हुआ',
+    hello: 'नमस्ते! माइक दबाइए और बोलिए।',
+    unclear: 'आवाज़ साफ़ नहीं आई, दोबारा बोलिए।',
+    noMic: 'माइक की इजाज़त चाहिए। नीचे लिखकर बताइए।', noSR: 'यहाँ बोलना नहीं चलता। नीचे लिखकर बताइए।',
+    askWhich: n => n.join(' या ') + '?', askBuyer: 'किस खरीदार के लिए? चुनिए।',
+    askAmount: 'कितने रुपये?', askDays: 'कितने दिन का क्रेडिट?', askDate: 'किस तारीख तक देगा?',
+    cSale: (b, a, d, dt) => `${b}, ${a} रुपये, ${d} दिन${dt ? ', ' + dt : ''}। सही है?`,
+    cPay: (b, a) => `${b}, ${a} रुपये मिले। सही है?`,
+    cPromise: (b, d) => `${b}, ${d} तक देगा। सही है?`,
+    big: (a, u) => `आमतौर पर ${u} रुपये होते हैं। ${a} रुपये पक्का?`,
+    exceeds: bal => `इसका सिर्फ़ ${bal} रुपये बाकी है। कितने मिले?`,
+    savedSale: (b, due) => `सेव हो गया। ${b} ${due} तक देगा।`,
+    savedPay: (b, bal) => bal ? `सेव हो गया। ${b} का ${bal} रुपये बाकी।` : `सेव हो गया। ${b} का हिसाब साफ़।`,
+    savedPromise: d => `सेव हो गया। ${d} को फ़ॉलो-अप रहेगा।`,
+    cancelled: 'ठीक है, कुछ सेव नहीं किया।',
+    overdueNone: 'आज किसी का पैसा बाकी नहीं है।',
+    overdueIntro: n => `${n} खरीदारों का पैसा बाकी है।`,
+    overdueLine: (b, a, d) => `${b}, ${a} रुपये, ${d} दिन लेट।`,
+    overdueMore: n => `और ${n} खरीदार बाकी हैं।`,
+    remAsk: b => `${b} के लिए संदेश तैयार है। भेजूँ?`,
+    remNone: b => `${b} का कुछ बाकी नहीं है।`,
+    remSent: b => `${b} को वॉइस नोट भेज दिया।`,
+    playing: 'वॉइस नोट चल रहा है…',
+    undone: l => `आख़िरी एंट्री हटा दी: ${l}।`, undoNone: 'हटाने के लिए कोई एंट्री नहीं है।',
+    draft: (b, a) => `नमस्ते ${b} जी। आपके ${a} रुपये बाकी हैं। कृपया जल्दी भुगतान कर दीजिए। धन्यवाद।`,
+    lblSale: 'बिक्री', lblPay: 'पेमेंट', lblPromise: 'वादा', lblRem: 'रिमाइंडर',
+    ledger: 'आपका उधार खाता', totalOwed: 'कुल बाकी', brokenCnt: n => `${n} ${n > 1 ? 'वादे टूटे' : 'वादा टूटा'}`, brokenShort: n => `${n} टूटे`,
+    btnRemind: '🔔 याद दिलाओ', btnPaid: '✓ पेमेंट आया', allClear: n => `${n} खरीदार सब क्लियर`,
+    tapLbl: 'टैप करो और बोलो', tryL: 'बोलिए:', examples: ['आज किसका पैसा बाकी है?', 'Gupta Traders ko yaad dilao', 'Mehta ne 10,000 diye'],
+    welcomeT: 'बोलो, DueNote लिखेगा', welcomeP: 'माइक दबाइए और ऐसे बोलिए जैसे मुनीम से बात करते हैं। इनमें से कोई आज़माइए:', gotIt: 'समझ गया',
+    welcomeEx: ['आज किसका पैसा बाकी है?', 'Gupta Traders ko 40,000 ka maal diya, 30 din ka credit', 'Gupta Traders ne 20,000 diye']
+  },
+  gu: {
+    langName: 'ગુજરાતી', segL: 'ગુ', savedT: 'સેવ થઈ ગયું', greet: n => `નમસ્તે, ${n}`, heroLabel: 'આજનું કામ',
+    heroBroken: (b, n, a) => `${b}નો વાયદો ${n > 1 ? n + ' વાર ' : ''}તૂટ્યો. ${a} બાકી છે.`,
+    heroLate: (b, d, a) => `${b}ના ${a} ${d} દિવસથી બાકી છે.`,
+    heroNone: 'આજે કોઈ કામ બાકી નથી. બધું બરાબર છે.', heroBtn: 'રિમાઇન્ડર મોકલો',
+    stOverdue: 'મોડું બાકી', stWeek: 'આ અઠવાડિયે બાકી', stProm: 'આજના વાયદા',
+    stLate: n => `${n} દિવસ મોડું`, stDue: n => `${n} દિવસમાં બાકી`, stClear: 'હિસાબ સાફ', stPromise: d => `${d}નો વાયદો`,
+    stBroken: d => `${d}નો વાયદો તૂટ્યો`, stBrokenN: n => `વાયદો ${n} વાર તૂટ્યો`, stToday: 'આજે આપવાનો વાયદો',
+    aRemind: 'રિમાઇન્ડર', aPaid: 'પેમેન્ટ આવ્યું', aKb: 'લખીને કહો', aMic: 'બોલવા માટે દબાવો',
+    lsSay: 'બોલો…', lsClose: 'બંધ કરો', undoB: 'પાછું',
+    dBal: 'બાકી રકમ', dTime: 'હિસાબની સફર', dEmpty: 'હજી કંઈ નોંધ્યું નથી',
+    evDel: (a, d) => `માલ આપ્યો · ${a} · ${d} દિવસ ઉધાર`, evRem: 'રિમાઇન્ડર વૉઇસ નોટ મોકલી', evProm: d => `વાયદો લીધો: ${d} સુધી`, evMiss: () => 'વાયદો તૂટ્યો', evPay: a => `${a} મળ્યા`,
+    bRemind: 'રિમાઇન્ડર મોકલો', bPay: 'પેમેન્ટ નોંધો', bDispute: 'વિવાદ ફાઇલ',
+    vnSim: 'સિમ્યુલેટેડ — કોઈ સાચો સંદેશ મોકલ્યો નથી', bSend: 'મોકલો', bChange: 'બદલો',
+    draft2: (b, a) => `${b}, ${a} રૂપિયા બાકી છે. કૃપા કરીને ચૂકવી દેજો. આભાર.`,
+    wd: ['રવિવાર', 'સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર', 'શનિવાર'],
+    mo: ['જાન્યુઆરી', 'ફેબ્રુઆરી', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઓગસ્ટ', 'સપ્ટેમ્બર', 'ઓક્ટોબર', 'નવેમ્બર', 'ડિસેમ્બર'],
+    total: 'કુલ બાકી', lateB: n => `${n} ખરીદાર મોડા`, tap: 'બોલવા માટે દબાવો', listening: 'સાંભળી રહ્યો છું…',
+    type: '⌨ લખીને કહો', undo: '↩ છેલ્લું કાઢો', you: 'તમે', hintYou: 'તમારો અવાજ અહીં દેખાશે…',
+    yes: 'હા', no: 'ના', ok: 'બરાબર', cancel: 'રદ કરો', close: 'બંધ કરો', search: 'શોધો',
+    daysLate: n => `${n} દિવસ મોડું`, dueIn: n => `${n} દિવસમાં બાકી`, clear: 'હિસાબ સાફ', promiseB: d => `વાયદો: ${d}`,
+    brokenB: n => `વાયદો તૂટ્યો ×${n}`, dispute: 'વિવાદ ફાઇલ', followup: 'ફોલો-અપ',
+    kBuyer: 'ખરીદાર', kAmount: 'રકમ', kCredit: 'ઉધાર', kDate: 'તારીખ', kDue: 'ચૂકવણી તારીખ', kBal: 'બાકી', kPromise: 'વાયદો', kLate: 'મોડું',
+    typePh: 'અહીં લખો…', demoTag: 'ડેમો', nDays: n => `${n} દિવસ`,
+    chips: { sale: 'સેલ લખો', overdue: 'કોનું બાકી?', remind: 'રિમાઇન્ડર મોકલો', promise: 'વાયદો લખો', payment: 'પેમેન્ટ આવ્યું' },
+    demo: { sale: 'ગુપ્તા ટ્રેડર્સને 40,000 નો માલ આપ્યો, 30 દિવસ ઉધાર', overdue: 'આજે કોનું બાકી છે?', remind: 'ગુપ્તાને યાદ અપાવો', promise: 'ગુપ્તાએ કહ્યું શુક્રવાર સુધી આપશે', payment: 'ગુપ્તાએ 20,000 આપ્યા' },
+    tSale: 'વેચાણની પુષ્ટિ', tPay: 'પેમેન્ટની પુષ્ટિ', tPromise: 'વાયદાની પુષ્ટિ', tRem: 'રિમાઇન્ડર સંદેશ', tBuyer: 'કયો ખરીદાર?', tAmount: 'કેટલી રકમ?', tDays: 'કેટલા દિવસની ઉધારી?', tDate: 'કઈ તારીખ સુધી?',
+    tBrief: 'આજે બાકી', tBig: 'મોટી રકમ – ફરી જુઓ', tNote: 'વૉઇસ નોટ (ડેમો)', keypad: '🔢 આંકડા દબાવો', speakAns: 'બોલીને જવાબ આપો', pickDay: 'દિવસ પસંદ કરો', followFlag: 'ફોલો-અપ નક્કી',
+    hello: 'નમસ્તે! માઇક દબાવો અને બોલો.',
+    unclear: 'અવાજ સ્પષ્ટ નથી આવ્યો, ફરી બોલો.',
+    noMic: 'માઇકની મંજૂરી જોઈએ. નીચે લખીને કહો.', noSR: 'અહીં બોલવાનું ચાલતું નથી. નીચે લખો.',
+    askWhich: n => n.join(' કે ') + '?', askBuyer: 'કયા ખરીદાર માટે? પસંદ કરો.',
+    askAmount: 'કેટલા રૂપિયા?', askDays: 'કેટલા દિવસની ઉધારી?', askDate: 'કઈ તારીખ સુધી આપશે?',
+    cSale: (b, a, d, dt) => `${b}, ${a} રૂપિયા, ${d} દિવસ${dt ? ', ' + dt : ''}. બરાબર છે?`,
+    cPay: (b, a) => `${b}, ${a} રૂપિયા મળ્યા. બરાબર છે?`,
+    cPromise: (b, d) => `${b}, ${d} સુધી આપશે. બરાબર છે?`,
+    big: (a, u) => `સામાન્ય રીતે ${u} રૂપિયા હોય છે. ${a} રૂપિયા પાક્કા?`,
+    exceeds: bal => `આનું ફક્ત ${bal} રૂપિયા બાકી છે. કેટલા મળ્યા?`,
+    savedSale: (b, due) => `સેવ થઈ ગયું. ${b} ${due} સુધી આપશે.`,
+    savedPay: (b, bal) => bal ? `સેવ થઈ ગયું. ${b}ના ${bal} રૂપિયા બાકી.` : `સેવ થઈ ગયું. ${b}નો હિસાબ સાફ.`,
+    savedPromise: d => `સેવ થઈ ગયું. ${d} ફોલો-અપ રહેશે.`,
+    cancelled: 'બરાબર, કંઈ સેવ કર્યું નથી.',
+    overdueNone: 'આજે કોઈનું બાકી નથી.',
+    overdueIntro: n => `${n} ખરીદારોનું બાકી છે.`,
+    overdueLine: (b, a, d) => `${b}, ${a} રૂપિયા, ${d} દિવસ મોડું.`,
+    overdueMore: n => `બીજા ${n} ખરીદાર બાકી છે.`,
+    remAsk: b => `${b} માટે સંદેશ તૈયાર છે. મોકલું?`,
+    remNone: b => `${b}નું કંઈ બાકી નથી.`,
+    remSent: b => `${b}ને વૉઇસ નોટ મોકલી દીધી.`,
+    playing: 'વૉઇસ નોટ ચાલે છે…',
+    undone: l => `છેલ્લી એન્ટ્રી કાઢી નાખી: ${l}.`, undoNone: 'કાઢવા માટે કોઈ એન્ટ્રી નથી.',
+    draft: (b, a) => `નમસ્તે ${b}. તમારા ${a} રૂપિયા બાકી છે. કૃપા કરીને જલદી ચૂકવી દેજો. આભાર.`,
+    lblSale: 'વેચાણ', lblPay: 'પેમેન્ટ', lblPromise: 'વાયદો', lblRem: 'રિમાઇન્ડર',
+    ledger: 'તમારું ઉધાર ખાતું', totalOwed: 'કુલ બાકી', brokenCnt: n => `${n} ${n > 1 ? 'વાયદા તૂટ્યા' : 'વાયદો તૂટ્યો'}`, brokenShort: n => `${n} તૂટ્યા`,
+    btnRemind: '🔔 યાદ અપાવો', btnPaid: '✓ પેમેન્ટ આવ્યું', allClear: n => `${n} ખરીદાર બધું ક્લિયર`,
+    tapLbl: 'ટેપ કરો અને બોલો', tryL: 'બોલો:', examples: ['આજે કોનું બાકી છે?', 'ગુપ્તાને યાદ અપાવો', 'મહેતાએ 10,000 આપ્યા'],
+    welcomeT: 'બોલો, DueNote લખશે', welcomeP: 'માઇક દબાવો અને મુનીમ સાથે વાત કરો એમ બોલો. આમાંથી કંઈ અજમાવો:', gotIt: 'સમજાયું',
+    welcomeEx: ['આજે કોનું બાકી છે?', 'ગુપ્તા ટ્રેડર્સને 40,000 નો માલ આપ્યો, 30 દિવસ ઉધાર', 'ગુપ્તા ટ્રેડર્સએ 20,000 આપ્યા']
+  },
+  en: {
+    langName: 'English', segL: 'EN', savedT: 'Saved', greet: n => `Hello, ${n}`, heroLabel: "Today's task",
+    heroBroken: (b, n, a) => `${b} broke ${n > 1 ? n + ' promises' : 'a promise'}. ${a} is pending.`,
+    heroLate: (b, d, a) => `${b} has owed ${a} for ${d} days.`,
+    heroNone: 'Nothing urgent today. All good.', heroBtn: 'Send reminder',
+    stOverdue: 'Overdue', stWeek: 'Due this week', stProm: 'Promises today',
+    stLate: n => `${n} days late`, stDue: n => `Due in ${n} days`, stClear: 'All clear', stPromise: d => `Promise for ${d}`,
+    stBroken: d => `${d} promise missed`, stBrokenN: n => `${n} broken promises`, stToday: 'Promised to pay today',
+    aRemind: 'Remind', aPaid: 'Paid', aKb: 'Type instead', aMic: 'Tap to talk',
+    lsSay: 'Speak now…', lsClose: 'Close', undoB: 'Undo',
+    dBal: 'Balance', dTime: 'Timeline', dEmpty: 'Nothing recorded yet',
+    evDel: (a, d) => `Delivered · ${a} · ${d} days credit`, evRem: 'Reminder voice note sent', evProm: d => `Promised to pay by ${d}`, evMiss: () => 'Promise missed', evPay: a => `${a} received`,
+    bRemind: 'Send reminder', bPay: 'Record payment', bDispute: 'Dispute file',
+    vnSim: 'Simulated — no real message sent', bSend: 'Send', bChange: 'Change',
+    draft2: (b, a) => `Hi ${b}, ${a} rupees are pending. Please pay when you can. Thank you.`,
+    wd: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    mo: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    total: 'Total outstanding', lateB: n => `${n} buyer${n === 1 ? '' : 's'} late`, tap: 'Tap to talk', listening: 'Listening…',
+    type: '⌨ Type instead', undo: '↩ Undo last', you: 'You', hintYou: 'What you say will appear here…',
+    yes: 'Yes', no: 'No', ok: 'OK', cancel: 'Cancel', close: 'Close', search: 'Find',
+    daysLate: n => `${n} days late`, dueIn: n => `Due in ${n} days`, clear: 'All clear', promiseB: d => `Promise: ${d}`,
+    brokenB: n => `Promise broken ×${n}`, dispute: 'Dispute file', followup: 'Follow-up',
+    kBuyer: 'Buyer', kAmount: 'Amount', kCredit: 'Credit', kDate: 'Date', kDue: 'Due date', kBal: 'Balance', kPromise: 'Promise', kLate: 'Late',
+    typePh: 'Type here…', demoTag: 'demo', nDays: n => `${n} days`,
+    chips: { sale: 'Record sale', overdue: 'Who owes me?', remind: 'Send reminder', promise: 'Log promise', payment: 'Payment came' },
+    demo: { sale: 'Sold 40,000 worth to Gupta Traders on 30 days credit', overdue: 'Who owes me money today?', remind: 'Remind Gupta', promise: 'Gupta said he will pay by Friday', payment: 'Gupta paid 20,000' },
+    tSale: 'Confirm sale', tPay: 'Confirm payment', tPromise: 'Confirm promise', tRem: 'Reminder draft', tBuyer: 'Which buyer?', tAmount: 'How much?', tDays: 'How many credit days?', tDate: 'Which date?',
+    tBrief: 'Overdue today', tBig: 'Large amount – please check', tNote: 'Voice note (demo)', keypad: '🔢 Use keypad', speakAns: 'Answer by voice', pickDay: 'Pick a day', followFlag: 'Follow-up flagged',
+    hello: 'Hello! Tap the mic and speak.',
+    unclear: "Sorry, I couldn't hear that clearly. Please say it again.",
+    noMic: 'I need mic permission. Please type below.', noSR: "Voice isn't available here. Please type below.",
+    askWhich: n => n.join(' or ') + '?', askBuyer: 'Which buyer is this for? Please pick one.',
+    askAmount: 'How many rupees?', askDays: 'How many days of credit?', askDate: 'Until which date?',
+    cSale: (b, a, d, dt) => `${b}, ${a} rupees, ${d} days${dt ? ', ' + dt : ''}. Correct?`,
+    cPay: (b, a) => `${b}, ${a} rupees received. Correct?`,
+    cPromise: (b, d) => `${b} will pay by ${d}. Correct?`,
+    big: (a, u) => `Usually ${u} rupees. Are you sure about ${a} rupees?`,
+    exceeds: bal => `Only ${bal} rupees is due. How much was received?`,
+    savedSale: (b, due) => `Saved. ${b} pays by ${due}.`,
+    savedPay: (b, bal) => bal ? `Saved. ${b} still owes ${bal} rupees.` : `Saved. ${b} is fully paid up.`,
+    savedPromise: d => `Saved. Follow-up set for ${d}.`,
+    cancelled: 'Okay, nothing was saved.',
+    overdueNone: 'Nobody has an overdue payment today.',
+    overdueIntro: n => `${n} buyer${n === 1 ? ' has' : 's have'} pending payments.`,
+    overdueLine: (b, a, d) => `${b}, ${a} rupees, ${d} days late.`,
+    overdueMore: n => `${n} more buyer${n === 1 ? '' : 's'} pending.`,
+    remAsk: b => `Reminder for ${b} is ready. Shall I send it?`,
+    remNone: b => `${b} has nothing pending.`,
+    remSent: b => `Voice note sent to ${b}.`,
+    playing: 'Playing voice note…',
+    undone: l => `Removed the last entry: ${l}.`, undoNone: 'There is nothing to undo.',
+    draft: (b, a) => `Hello ${b}. ${a} rupees are pending with us. Please pay soon. Thank you.`,
+    lblSale: 'Sale', lblPay: 'Payment', lblPromise: 'Promise', lblRem: 'Reminder',
+    ledger: "Rameshbhai's credit book", totalOwed: 'Total owed to you', brokenCnt: n => `${n} broken promise${n > 1 ? 's' : ''}`, brokenShort: n => `${n} broken`,
+    btnRemind: '🔔 Remind', btnPaid: '✓ Payment received', allClear: n => `${n} buyer${n > 1 ? 's' : ''} all clear`,
+    tapLbl: 'Tap & speak', tryL: 'Try:', examples: ['Who owes me money today?', 'Remind Patel Auto Parts', 'Mehta Plastics paid 10,000', 'Sold 25,000 to Gupta Steel, 15 days', 'Patel said he will pay by Monday'],
+    welcomeT: 'You speak, DueNote writes it down', welcomeP: 'Tap the mic and talk the way you would to your accountant. Tap one to try it:', gotIt: 'Got it',
+    welcomeEx: ['Who owes me money today?', 'Sold 40,000 to Gupta Traders on 30 days credit', 'Gupta Traders paid 20,000']
+  }
+};
+/* English status wording: plain-language, singular/plural aware */
+Object.assign(L.en, {
+  stLate: n => `${n} day${n === 1 ? '' : 's'} late`, daysLate: n => `${n} day${n === 1 ? '' : 's'} late`,
+  stDue: n => n <= 0 ? 'Due today' : `Due in ${n} day${n === 1 ? '' : 's'}`,
+  stPromise: d => `Promised ${d}`, stToday: 'Promised today'
+});
+const T = () => L[S.lang];
+const TTSLANG = { hi: 'hi-IN', gu: 'gu-IN', en: 'en-IN' };
+const dstr = (isoD, lang = S.lang) => { const d = fromISO(isoD); return `${L[lang].wd[d.getDay()]}, ${d.getDate()} ${L[lang].mo[d.getMonth()]}`; };
+const dshort = (isoD, lang = S.lang) => { const d = fromISO(isoD); return `${d.getDate()} ${L[lang].mo[d.getMonth()]}`; };
+const nw = n => numWords(n, S.lang);
+
+/* =====================================================================
+   6. Speech: synthesis + recognition
+   ===================================================================== */
+window.__spoken = [];
+const synth = window.speechSynthesis;
+let gen = 0;
+function pickVoice(lang) {
+  if (!synth) return null;
+  const vs = synth.getVoices();
+  const lc = lang.toLowerCase();
+  return vs.find(v => v.lang.replace('_', '-').toLowerCase() === lc) || vs.find(v => v.lang.toLowerCase().startsWith(lc.slice(0, 2))) || null;
+}
+function speak(text, lang = S.lang) {
+  window.__spoken.push(text);
+  return new Promise(res => {
+    if (FAST || !synth) { setTimeout(res, FAST ? 60 : 400); return; }
+    try { synth.cancel(); } catch (e) { /* noop */ }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = TTSLANG[lang]; const v = pickVoice(u.lang); if (v) u.voice = v; u.rate = 0.92;
+    let done = false; let tm;
+    const fin = () => { if (!done) { done = true; clearTimeout(tm); res(); } };
+    u.onend = fin; u.onerror = fin;
+    tm = setTimeout(fin, 1800 + text.length * 120);
+    synth.speak(u);
+  });
+}
+function stopSpeaking() { gen++; try { synth && synth.cancel(); } catch (e) { /* noop */ } }
+async function speakLines(lines, lang) {
+  const g = ++gen;
+  for (const l of lines) { if (g !== gen) return; await speak(l, lang); }
+}
+
+/* =====================================================================
+   10. Dispute file (one-page printable)
+   ===================================================================== */
+function openDispute(id) {
+  const b = buyer(id), t = today();
+  const inv = invoicesOf(id).sort((a, c) => a.date.localeCompare(c.date));
+  const pays = S.payments.filter(p => p.buyerId === id).sort((a, c) => a.date.localeCompare(c.date));
+  const rems = S.reminders.filter(r => r.buyerId === id).sort((a, c) => a.date.localeCompare(c.date));
+  const prs = promisesOf(id).sort((a, c) => a.date.localeCompare(c.date));
+  const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const dd = s => { const d = fromISO(s); return `${pad(d.getDate())} ${L.en.mo[d.getMonth()]} ${d.getFullYear()}`; };
+  const totalBal = buyerBal(id);
+  const stLabel = { kept: 'Kept', broken: 'BROKEN', open: 'Open' };
+  $('#dispute').innerHTML = `
+    <div class="toolbar"><button id="dpPrint">🖨 Print / Save as PDF</button><button class="alt" id="dpClose">Close</button></div>
+    <div class="paper">
+      <h1>Dispute File – Payment Summary</h1>
+      <div>Generated ${dd(t)} · DueNote voice khata (prototype)</div>
+      <div class="meta">
+        <div><b>Buyer</b>${esc(bnIn(b, 'en'))}</div>
+        <div><b>Outstanding balance</b>${money(totalBal)}</div>
+        <div><b>Broken promises</b>${brokenCount(id)}</div>
+      </div>
+      <h2>Invoices &amp; delivery</h2>
+      <div class="tw"><table><tr><th>Invoice</th><th>Delivered</th><th class="r">Credit</th><th>Due date</th><th class="r">Amount</th><th class="r">Paid</th><th class="r">Balance</th></tr>
+      ${inv.map(i => `<tr><td>${i.id}</td><td>${dd(i.date)}</td><td class="r">${i.days} days</td><td>${dd(i.due)}</td><td class="r">${money(i.amount)}</td><td class="r">${money(paidOf(i))}</td><td class="r">${money(balOf(i))}</td></tr>`).join('')}</table></div>
+      <h2>Payments received</h2>
+      ${pays.length ? `<table><tr><th>Date</th><th>Ref</th><th class="r">Amount</th></tr>${pays.map(p => `<tr><td>${dd(p.date)}</td><td>${p.id}</td><td class="r">${money(p.amount)}</td></tr>`).join('')}</table>` : '<div>None recorded.</div>'}
+      <h2>Reminder log</h2>
+      ${rems.length ? `<table><tr><th>Date</th><th>Language</th><th>Message sent (voice note)</th></tr>${rems.map(r => `<tr><td>${dd(r.date)}</td><td>${{ hi: 'Hindi', gu: 'Gujarati', en: 'English' }[r.lang]}</td><td class="msg">${esc(r.text)}</td></tr>`).join('')}</table>` : '<div>No reminders sent.</div>'}
+      <h2>Promised payment dates</h2>
+      ${prs.length ? `<table><tr><th>Promised for</th><th>Noted on</th><th class="r">Owed then</th><th>Result</th></tr>${prs.map(p => `<tr><td>${dd(p.date)}</td><td>${dd(p.created)}</td><td class="r">${money(p.amountDue)}</td><td>${stLabel[pStatus(p)]}</td></tr>`).join('')}</table>` : '<div>No promises recorded.</div>'}
+      <div class="foot">Prepared from the supplier's own records for dispute discussion. Reminder messages were voice notes sent by the supplier.</div>
+    </div>`;
+  $('#dispute').hidden = false;
+  $('#dpPrint').onclick = () => window.print();
+  $('#dpClose').onclick = () => { $('#dispute').hidden = true; };
+}
+
+/* =====================================================================
+   6b. Recognition + shared UI state
+   ===================================================================== */
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const RECLANGS = { hi: ['hi-IN', 'en-IN'], gu: ['gu-IN', 'hi-IN'], en: LANG_LOCK === 'en' ? ['en-IN', 'en-IN'] : ['en-IN', 'hi-IN'] };
+let rec = null, listening = false, voiceMode = false;
+let ctx = null, fails = 0;
+let current = null, convo = [], lastDueNote = '', captured = [], toastTimer = null, listenCloseT = null, detailId = null;
+let clearOpen = false;
+const SHEETS = ['sDialog', 'sListen', 'sDetail', 'sType'];
+
+const ic = (name, size = 20, cls = '') => h('i', { 'data-lucide': name, width: size, height: size, class: 'ic ' + cls });
+const refreshIcons = () => { try { if (window.lucide) lucide.createIcons(); } catch (e) { /* offline: icons are optional */ } };
+const avLetter = () => ({ hi: 'म', gu: 'મ', en: 'M' })[S.lang];
+const sumBy = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+const fmtShort = n => {
+  if (n < 100000) return fmt(n);
+  const u = { hi: ' लाख', gu: ' લાખ', en: 'L' }[S.lang];
+  const v = n / 100000;
+  return '₹' + (Number.isInteger(v) ? v : v.toFixed(1)) + u;
+};
+function dlabel(isoD) {
+  const d = diffDays(isoD, today());
+  return Math.abs(d) <= 6 ? L[S.lang].wd[fromISO(isoD).getDay()] : dshort(isoD);
+}
+
+function startListening() {
+  if (!SR) { notify(T().noSR); openType(); return; }
+  if (listening) return;
+  stopSpeaking();
+  const inline = !!ctx && current === 'sDialog';
+  if (!inline && current !== 'sListen') openListen();
+  const lang = RECLANGS[S.lang][Math.min(fails, 1)];
+  setLangChip(lang);
+  let finalText = '', lastErr = null, aborted = false;
+  try {
+    rec = new SR(); rec.lang = lang; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+    rec.onstart = () => setListening(true);
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) finalText += r[0].transcript + ' '; else interim += r[0].transcript; }
+      setLive((finalText + interim).trim(), !finalText);
+    };
+    rec.onerror = e => { lastErr = e.error; if (e.error === 'aborted') aborted = true; };
+    rec.onend = () => {
+      setListening(false);
+      if (aborted) return;
+      if (finalText.trim()) { voiceMode = true; onUtterance(finalText.trim()); }
+      else if (lastErr === 'not-allowed' || lastErr === 'service-not-allowed') { say(T().noMic); openType(); }
+      else fail();
+    };
+    rec.start();
+  } catch (e) { setListening(false); notify(T().noSR); openType(); }
+}
+function stopListening(abort) { try { if (rec) abort ? rec.abort() : rec.stop(); } catch (e) { /* noop */ } }
+
+/* =====================================================================
+   7. Sheets, toast, transcript
+   ===================================================================== */
+function openSheet(id) {
+  SHEETS.forEach(s => { if (s !== id) closeSheet(s); });
+  const el = $('#' + id); clearTimeout(el._t); el.hidden = false;
+  const sc = $('#scrim'); sc.hidden = false; sc.classList.toggle('lsmode', id === 'sListen');
+  void el.offsetWidth; el.classList.add('open');
+  requestAnimationFrame(() => sc.classList.add('open'));
+  current = id;
+}
+function closeSheet(id) {
+  const el = $('#' + id); if (!el.classList.contains('open')) return;
+  if (id === 'sListen' && listening) stopListening(true);
+  el.classList.remove('open'); clearTimeout(el._t);
+  el._t = setTimeout(() => { if (!el.classList.contains('open')) el.hidden = true; }, 320);
+  if (current === id) {
+    current = null; $('#scrim').classList.remove('open');
+    setTimeout(() => { if (!current) $('#scrim').hidden = true; }, 320);
+  }
+}
+function closeOverlay() { const c = current; if (c && c !== 'sDialog') { closeSheet(c); if (ctx) renderCtxSheet(); } }
+
+function setDueNote(text, o = {}) {
+  lastDueNote = text; convo.push({ who: 'm', text }); if (convo.length > 16) convo.shift(); renderConvo();
+  $$('#sDialog .mline p, #sType .mline p').forEach(p => { p.textContent = text; });
+  if (!o.silent && current !== 'sDialog' && current !== 'sListen' && current !== 'sType') notify(text);
+}
+function renderConvo() {
+  const c = $('#convo');
+  c.replaceChildren(...convo.map(m => h('div', { class: 'cb ' + m.who }, m.text)));
+  c.scrollTop = c.scrollHeight;
+}
+const liveEl = () => (current === 'sDialog' && $('#miniText')) || $('#tText');
+function setLive(text, interim) {
+  const el = liveEl(); if (!el) return;
+  if (el.id === 'miniText') $('#mini').hidden = false;
+  el.textContent = text; el.classList.toggle('interim', !!interim);
+}
+function renderHL(el, spans) {
+  el.classList.remove('interim');
+  el.replaceChildren(...spans.map(s => s.role ? h('span', { class: 'tok ' + s.role, 'data-role': s.role }, s.text) : s.text));
+}
+function setListening(on) {
+  listening = on;
+  ['#mic', '#lsMic'].forEach(s => $(s).classList.toggle('listening', on));
+  $('#lsWave').classList.toggle('on', on);
+  const mw = $('#mini .wave'); if (mw) mw.classList.toggle('on', on);
+  if (on) { const el = liveEl(); if (el) { el.replaceChildren(); el.dataset.ph = T().lsSay; if (el.id === 'miniText') $('#mini').hidden = false; } }
+}
+function setLangChip(recLang) {
+  $('#lsLang').replaceChildren(ic('languages', 16), `${T().langName} · ${recLang || RECLANGS[S.lang][0]}`); refreshIcons();
+}
+function waveEl(n, cls = '') {
+  return h('div', { class: 'wave ' + cls }, Array.from({ length: n }, (_, i) =>
+    h('i', { style: `--h:${16 + ((i * 13) % 28)}px;animation-delay:${(i * 90) % 800}ms;animation-duration:${700 + (i * 53) % 500}ms` })));
+}
+function openListen() {
+  clearTimeout(listenCloseT);
+  const t = $('#tText'); t.replaceChildren(); t.dataset.ph = T().lsSay; t.classList.remove('interim');
+  renderConvo(); setLangChip(); openSheet('sListen');
+}
+function closeListen() { clearTimeout(listenCloseT); closeSheet('sListen'); }
+
+function showToast(text, { undo = false, ms = 5000 } = {}) {
+  const t = $('#toast'); clearTimeout(toastTimer);
+  const m = text.match(/^(.+?[।.!?])\s*([\s\S]*)$/);
+  const first = m ? m[1] : text, rest = m ? m[2] : '';
+  t.replaceChildren(...[
+    h('div', { class: 'tmsg' }, h('b', {}, first), rest ? h('span', {}, rest) : null),
+    undo ? h('button', { type: 'button', class: 'tundo', onclick: () => { hideToast(); act(synth_p({ undo: true })); } }, T().undoB) : null,
+    h('i', { class: 'tbar', style: `animation-duration:${ms}ms` })].filter(Boolean));
+  t.hidden = false; void t.offsetWidth; t.classList.add('show');
+  toastTimer = setTimeout(hideToast, ms);
+}
+function hideToast() { const t = $('#toast'); clearTimeout(toastTimer); t.classList.remove('show'); setTimeout(() => { if (!t.classList.contains('show')) t.hidden = true; }, 260); }
+const notify = (text, ms = 5000) => showToast(text, { ms });
+
+/* ---------- cause & effect: DueNote's reply bubble above the dock + glowing buyer card ---------- */
+let sayTimer = null;
+function showSay(text, { undo = false, ms = 4000 } = {}) {
+  const el = $('#saybub'); clearTimeout(sayTimer); hideToast();
+  el.replaceChildren(...[h('span', { class: 'av' }, avLetter()), h('p', {}, text),
+    undo ? h('button', { type: 'button', class: 'tundo', onclick: () => { hideSay(); act(synth_p({ undo: true })); } }, T().undoB) : null].filter(Boolean));
+  el.hidden = false; void el.offsetWidth; el.classList.add('show');
+  sayTimer = setTimeout(hideSay, ms);
+}
+function hideSay() { const el = $('#saybub'); clearTimeout(sayTimer); el.classList.remove('show'); setTimeout(() => { if (!el.classList.contains('show')) el.hidden = true; }, 260); }
+function reveal(id, msg, { tone = 'green', undo = false } = {}) {
+  let card = id ? $(`#list [data-buyer="${id}"]`) : null;
+  if (id && !card && !clearOpen) { clearOpen = true; renderList(); refreshIcons(); card = $(`#list [data-buyer="${id}"]`); }
+  if (card) {
+    const sc = $('#scroller'), hdrH = $('#hdr').offsetHeight;
+    const top = sc.scrollTop + card.getBoundingClientRect().top - sc.getBoundingClientRect().top - hdrH - 12;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sc.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+    card.classList.remove('glow-green', 'glow-red'); void card.offsetWidth; card.classList.add('glow-' + tone);
+    setTimeout(() => card.classList.remove('glow-' + tone), 2000);
+  }
+  if (msg) showSay(msg, { undo });
+}
+function showCheck() { const c = $('#check'); c.hidden = false; c.firstElementChild.style.animation = 'none'; void c.offsetWidth; c.firstElementChild.style.animation = ''; clearTimeout(showCheck._t); showCheck._t = setTimeout(() => { c.hidden = true; }, 1000); }
+
+function say(text, lang) { setDueNote(text); return speak(text, lang); }
+async function ask(text) {
+  setDueNote(text);
+  const g = ++gen;
+  await speak(text);
+  if (g === gen && voiceMode && SR && !listening && (ctx !== null || fails > 0) && !FAST) startListening();
+}
+
+/* ---------- token fly: transcript highlights -> confirmation fields ---------- */
+function captureTokens() { captured = $$('#tText .tok').map(el => ({ role: el.dataset.role, text: el.textContent, rect: el.getBoundingClientRect() })); }
+function scheduleFly() {
+  if (!captured.length) return;
+  const c = captured; captured = [];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setTimeout(() => fly(c), 340);
+}
+function fly(list) {
+  const screen = $('#screen'), scr = screen.getBoundingClientRect();
+  list.forEach((t, i) => {
+    const want = t.role === 'days' ? ['days', 'date'] : [t.role];
+    let target = null; for (const w of want) { target = $(`#sDialog [data-slot="${w}"]`); if (target) break; }
+    if (!target) return;
+    const tr = target.getBoundingClientRect(); if (!tr.width) return;
+    const c = h('span', { class: 'fly ' + t.role }, t.text);
+    c.style.cssText = `left:${t.rect.left - scr.left}px;top:${t.rect.top - scr.top}px;height:${t.rect.height}px;line-height:${t.rect.height}px`;
+    screen.append(c);
+    const dx = (tr.left + tr.width / 2) - (t.rect.left + t.rect.width / 2), dy = (tr.top + tr.height / 2) - (t.rect.top + t.rect.height / 2);
+    const a = c.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) scale(.8)`, opacity: 1, offset: .8 },
+      { transform: `translate(${dx}px,${dy}px) scale(.6)`, opacity: 0 }
+    ], { duration: 700, delay: i * 70, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'both' });
+    a.onfinish = () => { c.remove(); target.classList.remove('pop'); void target.offsetWidth; target.classList.add('pop'); };
+  });
+}
+
+/* =====================================================================
+   8. Home: header, hero, stats, buyer cards, detail sheet
+   ===================================================================== */
+function heroTask() {
+  const rows = S.buyers.map(b => ({ b, bal: buyerBal(b.id), late: lateDays(b.id), amt: overdueAmt(b.id), br: brokenCount(b.id) })).filter(x => x.bal > 0);
+  const broken = rows.filter(x => x.br > 0).sort((a, c) => c.br - a.br || c.bal - a.bal)[0];
+  if (broken) return Object.assign({ kind: 'broken' }, broken);
+  const late = rows.filter(x => x.late > 0).sort((a, c) => c.late - a.late || c.amt - a.amt)[0];
+  return late ? Object.assign({ kind: 'late' }, late) : null;
+}
+function renderHeader() {
+  const t = T(), total = sumBy(S.buyers, b => buyerBal(b.id)), late = S.buyers.filter(b => lateDays(b.id) > 0).length;
+  $('#hdr').replaceChildren(...[
+    h('div', { class: 'hrow' },
+      h('div', { class: 'brand' }, h('span', { class: 'logo' }, ic('mic', 18)), h('h1', {}, 'DueNote')),
+      h('span', { class: 'date' }, dstr(today()))),
+    LANG_LOCK ? null : h('div', { class: 'seg', role: 'group', 'aria-label': 'Language' },
+      ['hi', 'gu', 'en'].map(l => h('button', { type: 'button', 'data-lang': l, 'aria-pressed': String(l === S.lang), 'aria-label': L[l].langName, onclick: () => setLang(l) }, L[l].segL))),
+    h('div', { class: 'hsum' },
+      h('div', {}, h('span', { class: 'lbl' }, t.totalOwed), h('b', { class: 'big', id: 'hdrTotal' }, fmt(total))),
+      h('span', { class: 'latepill' + (late ? '' : ' ok') }, t.lateB(late)))].filter(Boolean));
+}
+function renderHero() {
+  const t = T(), x = heroTask(), el = $('#hero');
+  if (!x) { el.replaceChildren(h('p', { class: 'hero-label' }, ic('sparkles', 16), t.heroLabel), h('p', { class: 'hero-text' }, t.heroNone)); return; }
+  const text = x.kind === 'broken' ? t.heroBroken(bn(x.b), x.br, fmt(x.bal)) : t.heroLate(bn(x.b), x.late, fmt(x.amt));
+  el.replaceChildren(h('p', { class: 'hero-label' }, ic('sparkles', 16), t.heroLabel), h('p', { class: 'hero-text' }, text),
+    h('button', { class: 'hero-btn', type: 'button', onclick: () => quick('reminder', x.b.id) }, ic('bell-ring', 22), t.heroBtn));
+}
+function renderStats() {
+  const t = T(), td = today();
+  const overdue = sumBy(S.buyers, b => overdueAmt(b.id));
+  const week = sumBy(S.invoices.filter(i => balOf(i) > 0 && i.due >= td && i.due <= addDays(td, 7)), i => balOf(i));
+  const prom = S.promises.filter(p => pStatus(p) === 'open' && p.date === td).length;
+  const tile = (l, v, cls = '') => h('div', { class: 'tile' }, h('span', { class: 'tl' }, l), h('span', { class: 'tv ' + cls }, v));
+  $('#stats').replaceChildren(tile(t.stOverdue, fmtShort(overdue), 'red'), tile(t.stWeek, fmtShort(week)), tile(t.stProm, String(prom)));
+}
+function statusLine(b) {
+  const t = T(), late = lateDays(b.id), bal = buyerBal(b.id), td = today(), parts = [];
+  if (late > 0) parts.push(t.stLate(late));
+  else if (bal > 0) {
+    const next = invoicesOf(b.id).filter(i => balOf(i) > 0).sort((x, y) => x.due.localeCompare(y.due))[0];
+    parts.push(t.stDue(diffDays(next.due, td)));
+  } else parts.push(t.stClear);
+  const broken = promisesOf(b.id).filter(p => pStatus(p) === 'broken').length;
+  const open = promisesOf(b.id).filter(p => pStatus(p) === 'open').sort((x, y) => x.date.localeCompare(y.date))[0];
+  /* plain-language parts joined by " · " — only real parts, so never a trailing separator */
+  if (open) parts.push(open.date === td ? t.stToday : t.stPromise(dlabel(open.date)));
+  if (broken) parts.push(h('span', { class: 'bad' }, open ? t.brokenShort(broken) : t.brokenCnt(broken)));
+  const line = h('div', { class: 'st' });
+  parts.forEach((p, i) => { if (i) line.append(' · '); line.append(p); });
+  return line;
+}
+function renderList() {
+  const t = T();
+  const rows = S.buyers.map(b => ({ b, late: lateDays(b.id), bal: buyerBal(b.id) })).sort((a, c) => (c.late - a.late) || (c.bal - a.bal));
+  const card = ({ b, late, bal }) => {
+    const open = promisesOf(b.id).some(p => pStatus(p) === 'open');
+    const rail = open ? 'amber' : late > 0 ? 'red' : '';
+    const stop = fn => e => { e.stopPropagation(); fn(); };
+    return h('article', {
+      class: 'bcard ' + rail, role: 'button', tabindex: '0', 'data-buyer': b.id, 'aria-label': bn(b),
+      onclick: () => openDetail(b.id), onkeydown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(b.id); } }
+    },
+      h('div', { class: 'l1' }, h('span', { class: 'name', title: bn(b) }, bn(b)), h('span', { class: 'amt' + (late > 0 ? ' late' : '') }, fmt(bal))),
+      statusLine(b),
+      bal > 0 ? h('div', { class: 'acts' },
+        h('button', { class: 'lbtn', type: 'button', 'data-act': 'remind', 'aria-label': t.aRemind + ' – ' + bn(b), onclick: stop(() => quick('reminder', b.id)) }, t.btnRemind),
+        h('button', { class: 'lbtn pay', type: 'button', 'data-act': 'paid', 'aria-label': t.aPaid + ' – ' + bn(b), onclick: stop(() => quick('payment', b.id)) }, t.btnPaid)) : null);
+  };
+  const owing = rows.filter(r => r.bal > 0), clear = rows.filter(r => r.bal <= 0);
+  const kids = owing.map(card);
+  if (clear.length) {
+    kids.push(h('button', { class: 'clearrow', type: 'button', id: 'clearRow', 'aria-expanded': String(clearOpen), onclick: () => { clearOpen = !clearOpen; renderList(); refreshIcons(); } },
+      h('span', {}, t.allClear(clear.length)), h('span', { class: 'chev', 'aria-hidden': 'true' }, clearOpen ? '▴' : '▾')));
+    if (clearOpen) kids.push(...clear.map(card));
+  }
+  $('#list').replaceChildren(...kids);
+}
+function renderAll() { renderHeader(); renderHero(); renderStats(); renderList(); refreshIcons(); storyDataChanged(); }
+
+function openDetail(id) {
+  detailId = id;
+  const t = T(), b = buyer(id), bal = buyerBal(id), late = lateDays(id), br = brokenCount(id), ev = [];
+  invoicesOf(id).forEach(i => ev.push({ d: i.date, s: i.seq, icon: 'package', tx: t.evDel(fmt(i.amount), i.days) }));
+  S.payments.filter(p => p.buyerId === id).forEach(p => ev.push({ d: p.date, s: p.seq, icon: 'indian-rupee', tone: 'ok', tx: t.evPay(fmt(p.amount)) }));
+  S.reminders.filter(r => r.buyerId === id).forEach(r => ev.push({ d: r.date, s: r.seq, icon: 'mic', tx: t.evRem }));
+  promisesOf(id).forEach(p => {
+    ev.push({ d: p.created, s: p.seq, icon: 'calendar-check', tx: t.evProm(dstr(p.date)) });
+    if (pStatus(p) === 'broken') ev.push({ d: p.date, s: p.seq + 0.5, icon: 'triangle-alert', tone: 'warn', tx: t.evMiss(dshort(p.date)) });
+  });
+  ev.sort((a, c) => c.d.localeCompare(a.d) || c.s - a.s);
+  const sub = late > 0 ? t.stLate(late) : bal > 0 ? t.stDue(diffDays(invoicesOf(id).filter(i => balOf(i) > 0).sort((x, y) => x.due.localeCompare(y.due))[0].due, today())) : t.stClear;
+  $('#sDetail').replaceChildren(
+    h('div', { class: 'grab' }),
+    h('div', { class: 'dh' }, h('h3', {}, bn(b)), h('button', { class: 'xbtn', type: 'button', 'aria-label': t.close, onclick: () => closeSheet('sDetail') }, ic('x', 24))),
+    h('div', { class: 'dbal' }, h('div', { class: 'lb' }, t.dBal), h('div', { class: 'big' + (late > 0 ? ' late' : '') }, fmt(bal)), h('div', { class: 'sub' }, sub)),
+    h('div', { class: 'stitle' }, t.dTime),
+    ev.length ? h('ul', { class: 'tline' }, ev.map(e => h('li', { class: e.tone || '' }, h('span', { class: 'dot' }, ic(e.icon, 16)), h('div', {}, h('div', { class: 'tx' }, e.tx), h('div', { class: 'dt' }, dshort(e.d)))))) : h('p', { class: 'note' }, t.dEmpty),
+    h('div', { class: 'dact' },
+      bal > 0 ? h('button', { class: 'abtn yes', type: 'button', onclick: () => quick('reminder', id) }, ic('bell-ring', 22), t.bRemind) : null,
+      bal > 0 ? h('button', { class: 'abtn alt', type: 'button', onclick: () => quick('payment', id) }, ic('indian-rupee', 20), t.bPay) : null,
+      br >= 2 ? h('button', { class: 'abtn outline full', type: 'button', onclick: () => openDispute(id) }, ic('file-text', 20), t.bDispute) : null));
+  openSheet('sDetail'); $('#sDetail').scrollTop = 0; refreshIcons();
+}
+
+function openType() {
+  const t = T();
+  const input = h('input', { placeholder: t.typePh, autocomplete: 'off', enterkeyhint: 'send', 'aria-label': t.aKb });
+  $('#sType').replaceChildren(h('div', { class: 'grab' }),
+    h('div', { class: 'mline' }, h('span', { class: 'av' }, avLetter()), h('p', {}, lastDueNote || t.hello)),
+    h('form', { class: 'inline-input', onsubmit: e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; closeSheet('sType'); voiceMode = false; onUtterance(v); } },
+      input, h('button', { type: 'submit', 'aria-label': t.aKb }, ic('send', 22))));
+  openSheet('sType'); refreshIcons(); setTimeout(() => input.focus(), 340);
+}
+
+/* =====================================================================
+   9. Dialog engine (unchanged behaviour, new presentation)
+   ===================================================================== */
+const expectOf = st => ({ need_amount: 'amount', need_days: 'days' })[st] || null;
+const actTap = (p) => act(p);
+
+async function onUtterance(text) {
+  stopSpeaking(); captured = []; clearTimeout(listenCloseT);
+  const lg = LANG_LOCK ? null : detectLang(text); if (lg) setLang(lg);
+  const p = analyze(text, ctx ? expectOf(ctx.stage) : null);
+  window.__last = p; renderUnderstood(p);
+  const inline = !!ctx && current === 'sDialog';
+  if (!inline && current !== 'sListen') openListen();
+  const el = inline ? $('#miniText') : $('#tText');
+  if (inline) $('#mini').hidden = false;
+  renderHL(el, p.spans);
+  if (!inline) captureTokens();
+  await sleep(HEARD_MS);
+  convo.push({ who: 'u', text }); renderConvo();
+  if (!inline) { $('#tText').replaceChildren(); }
+  await handle(p);
+  renderUnderstood(p, ctx ? ctx.stage : 'done');
+  if (current === 'sListen') listenCloseT = setTimeout(() => { if (current === 'sListen' && !listening) closeListen(); }, 3200);
+}
+async function act(p) { stopSpeaking(); stopListening(true); return handle(p); }
+
+async function handle(p) {
+  if (p.undo) return doUndo();
+  if (!ctx) return begin(p);
+  return cont(p);
+}
+function begin(p) {
+  if (p.intent === 'overdue') { fails = 0; return briefing(); }
+  if (['sale', 'payment', 'reminder', 'promise'].includes(p.intent)) { startFlow(p.intent, p); return advance(); }
+  return fail();
+}
+function fail() {
+  fails++;
+  if (fails >= 2) { fails = 2; return fallback(); }
+  return ask(T().unclear);
+}
+async function fallback() {
+  const t = T();
+  if (!ctx) { closeListen(); setDueNote(t.unclear, { silent: true }); openType(); return speak(t.unclear); }
+  ctx.ui = ctx.stage === 'need_amount' || ctx.stage === 'need_days' ? 'keypad' : ctx.stage === 'need_buyer' ? 'text' : ctx.stage === 'need_date' ? 'days' : null;
+  renderCtxSheet();
+  return say(t.unclear);
+}
+
+function startFlow(kind, p, tapped = false) {
+  fails = 0;
+  ctx = { kind, stage: null, ui: null, tapped, variant: 0, slots: { buyerId: null, amount: null, days: null, date: null }, cands: null, bigOk: false, draft: null };
+  fill(p, false);
+}
+function quick(kind, id) {
+  stopSpeaking(); stopListening(true); voiceMode = false; hideToast();
+  ['sListen', 'sDetail', 'sType'].forEach(closeSheet);
+  startFlow(kind, synth_p({ intent: kind, buyers: { status: 'one', ids: [id] } }), true);
+  return advance();
+}
+function fill(p, correction) {
+  const s = ctx.slots, k = ctx.kind, b = p.buyers;
+  if (b.status === 'one' && (correction || !s.buyerId)) {
+    if (s.buyerId !== b.ids[0]) { s.buyerId = b.ids[0]; ctx.cands = null; ctx.bigOk = false; }
+  } else if (b.status === 'many' && (correction || !s.buyerId)) {
+    if (ctx.cands && ctx.stage === 'need_buyer' && !correction) {
+      const narrowed = b.ids.filter(id => ctx.cands.includes(id));
+      if (narrowed.length === 1) { s.buyerId = narrowed[0]; ctx.cands = null; }
+    } else { s.buyerId = null; ctx.cands = b.ids; }
+  }
+  if (!s.buyerId && ctx.cands && ctx.stage === 'need_buyer' && p.ordinal != null && ctx.cands[p.ordinal]) { s.buyerId = ctx.cands[p.ordinal]; ctx.cands = null; }
+  if ((k === 'sale' || k === 'payment') && p.amount != null && (correction || s.amount == null)) { if (s.amount !== p.amount) ctx.bigOk = false; s.amount = p.amount; }
+  if (k === 'sale') {
+    if (p.days != null && (correction || s.days == null)) s.days = p.days;
+    if (p.datePast && (correction || !s.date)) s.date = p.datePast;
+  }
+  if (k === 'promise' && p.dateFuture && (correction || !s.date)) s.date = p.dateFuture;
+}
+const hasCorrection = p => {
+  const s = ctx.slots, k = ctx.kind;
+  return (p.buyers.status === 'many') || (p.buyers.status === 'one' && p.buyers.ids[0] !== s.buyerId) ||
+    ((k === 'sale' || k === 'payment') && p.amount != null && p.amount !== s.amount) ||
+    (k === 'sale' && ((p.days != null && p.days !== s.days) || (p.datePast && p.datePast !== s.date))) ||
+    (k === 'promise' && p.dateFuture && p.dateFuture !== s.date);
+};
+function isBig(s) { const u = usualInvoice(s.buyerId); return u && s.amount > 10 * u; }
+const noteLang = b => LANG_LOCK || b.lang;
+const makeDraft = (b, v) => { const lg = noteLang(b), l = L[lg]; return (v ? l.draft2 : l.draft)(bnIn(b, lg), numWords(buyerBal(b.id), lg)); };
+
+async function advance() {
+  const s = ctx.slots, k = ctx.kind, t = T();
+  ctx.ui = null;
+  if (!s.buyerId) {
+    ctx.stage = 'need_buyer'; renderCtxSheet();
+    const names = (ctx.cands || []).map(id => bn(buyer(id)));
+    return ask(names.length > 1 ? t.askWhich(names) : t.askBuyer);
+  }
+  const b = buyer(s.buyerId);
+  if ((k === 'payment' || k === 'reminder') && buyerBal(b.id) <= 0) { const m = t.remNone(bn(b)); ctx = null; closeSheet('sDialog'); return say(m); }
+  if ((k === 'sale' || k === 'payment') && s.amount == null) { ctx.stage = 'need_amount'; renderCtxSheet(); return ask(t.askAmount); }
+  if (k === 'payment' && s.amount > buyerBal(b.id)) { const bal = buyerBal(b.id); s.amount = null; ctx.stage = 'need_amount'; renderCtxSheet(); return ask(t.exceeds(nw(bal))); }
+  if (k === 'sale' && s.days == null) { ctx.stage = 'need_days'; renderCtxSheet(); return ask(t.askDays); }
+  if (k === 'promise' && !s.date) { ctx.stage = 'need_date'; renderCtxSheet(); return ask(t.askDate); }
+  if (k === 'sale' && !s.date) s.date = today();
+  if (k === 'sale' && !ctx.bigOk && isBig(s)) { ctx.stage = 'big'; renderCtxSheet(); return ask(t.big(nw(s.amount), nw(Math.round(usualInvoice(b.id))))); }
+  if (k === 'reminder') {
+    ctx.draft = makeDraft(b, ctx.variant);
+    ctx.stage = 'send'; renderCtxSheet(); return ask(t.remAsk(bn(b)));
+  }
+  ctx.stage = 'confirm'; renderCtxSheet();
+  let text;
+  if (k === 'sale') text = t.cSale(bn(b), nw(s.amount), s.days, s.date !== today() ? dshort(s.date) : null);
+  else if (k === 'payment') text = t.cPay(bn(b), nw(s.amount));
+  else text = t.cPromise(bn(b), dstr(s.date));
+  return ask(text);
+}
+
+async function cont(p) {
+  const st = ctx.stage;
+  const confirmish = st === 'confirm' || st === 'big' || st === 'send';
+  if (st === 'playing') return;
+  if (p.intent && p.intent !== ctx.kind && !(confirmish && (p.yes || p.no))) { ctx = null; closeSheet('sDialog'); return begin(p); }
+  if (confirmish) {
+    const corr = st !== 'send' && hasCorrection(p);
+    if (p.no && !corr) return cancelCtx();
+    if (corr) { fails = 0; fill(p, true); ctx.bigOk = false; return advance(); }
+    if (p.yes) { fails = 0; return proceed(); }
+    return fail();
+  }
+  const before = JSON.stringify(ctx.slots);
+  fill(p, false);
+  if (JSON.stringify(ctx.slots) !== before) { fails = 0; return advance(); }
+  if (p.no && !p.amount && !p.days) return cancelCtx();
+  return fail();
+}
+async function cancelCtx() { ctx = null; fails = 0; closeSheet('sDialog'); return say(T().cancelled); }
+async function proceed() {
+  if (ctx.stage === 'big') { ctx.bigOk = true; return advance(); }
+  if (ctx.stage === 'send') return playNote();
+  return commit();
+}
+
+async function afterSave(msg, id) {
+  ctx = null; fails = 0; closeSheet('sDialog'); showCheck(); renderAll();
+  setDueNote(msg, { silent: true }); reveal(id, msg, { undo: true });
+  return speak(msg);
+}
+async function commit() {
+  const t = T(), s = ctx.slots, k = ctx.kind, b = buyer(s.buyerId);
+  let msg;
+  if (k === 'sale') {
+    const inv = { id: nextId('INV', S.invoices), buyerId: b.id, date: s.date, days: s.days, due: addDays(s.date, s.days), amount: s.amount, seq: nextSeq() };
+    S.invoices.push(inv); S.history.push({ type: 'invoice', id: inv.id, buyerId: b.id, txt: fmt(inv.amount) });
+    msg = t.savedSale(bn(b), dstr(inv.due));
+  } else if (k === 'payment') {
+    let left = s.amount; const alloc = [];
+    for (const inv of invoicesOf(b.id).filter(i => balOf(i) > 0).sort((x, y) => x.due.localeCompare(y.due))) {
+      if (left <= 0) break; const a = Math.min(left, balOf(inv)); alloc.push({ invoiceId: inv.id, amt: a }); left -= a;
+    }
+    const pay = { id: nextId('PAY', S.payments), buyerId: b.id, amount: s.amount, date: today(), alloc, seq: nextSeq() };
+    S.payments.push(pay); S.history.push({ type: 'payment', id: pay.id, buyerId: b.id, txt: fmt(pay.amount) });
+    msg = t.savedPay(bn(b), buyerBal(b.id) ? nw(buyerBal(b.id)) : 0);
+  } else if (k === 'promise') {
+    const pr = { id: nextId('PRM', S.promises), buyerId: b.id, date: s.date, created: today(), amountDue: buyerBal(b.id), seq: nextSeq() };
+    S.promises.push(pr); S.history.push({ type: 'promise', id: pr.id, buyerId: b.id, date: pr.date });
+    msg = t.savedPromise(dstr(pr.date));
+  }
+  save(); return afterSave(msg, b.id);
+}
+
+const vnDur = text => Math.max(5, Math.min(25, Math.round(text.length / 7.5)));
+async function playNote() {
+  const b = buyer(ctx.slots.buyerId), t = T(), text = ctx.draft;
+  ctx.stage = 'playing'; renderCtxSheet();
+  await speak(text, noteLang(b));
+  if (FAST) await sleep(500);
+  const vn = $('#sDialog .vn'); if (vn) vn.classList.add('sent');
+  await sleep(FAST ? 200 : 700);
+  const r = { id: nextId('REM', S.reminders), buyerId: b.id, date: today(), lang: noteLang(b), text, seq: nextSeq() };
+  S.reminders.push(r); S.history.push({ type: 'reminder', id: r.id, buyerId: b.id });
+  save(); return afterSave(t.savedT + (S.lang === 'hi' ? '। ' : '. ') + t.remSent(bn(b)), b.id);
+}
+async function previewNote() {
+  if (!ctx || ctx.stage !== 'send') return;
+  const vn = $('#sDialog .vn'); if (!vn || vn.classList.contains('sending')) return;
+  vn.classList.add('sending'); await speak(ctx.draft, noteLang(buyer(ctx.slots.buyerId)));
+  if (FAST) await sleep(600);
+  vn.classList.remove('sending');
+}
+function changeDraft() { ctx.variant = 1 - ctx.variant; ctx.draft = makeDraft(buyer(ctx.slots.buyerId), ctx.variant); renderCtxSheet(); }
+
+async function doUndo() {
+  const t = T();
+  if (ctx) return cancelCtx();
+  const last = S.history.pop();
+  if (!last) return say(t.undoNone);
+  const map = { invoice: 'invoices', payment: 'payments', promise: 'promises', reminder: 'reminders' };
+  S[map[last.type]] = S[map[last.type]].filter(x => x.id !== last.id);
+  save(); closeSheet('sDialog'); renderAll();
+  const lb = { invoice: () => last.txt, payment: () => last.txt, promise: () => dshort(last.date), reminder: () => '' }[last.type]();
+  const msg = t.undone(`${t[{ invoice: 'lblSale', payment: 'lblPay', promise: 'lblPromise', reminder: 'lblRem' }[last.type]]} – ${bn(buyer(last.buyerId))} ${lb}`.trim());
+  setDueNote(msg, { silent: true }); reveal(last.buyerId, msg);
+  return speak(msg);
+}
+
+async function briefing() {
+  const t = T();
+  const list = S.buyers.map(b => ({ b, late: lateDays(b.id), amt: overdueAmt(b.id) })).filter(x => x.late > 0).sort((a, c) => (c.late - a.late) || (c.amt - a.amt));
+  closeListen();
+  if (!list.length) { closeSheet('sDialog'); return say(t.overdueNone); }
+  const top = list.slice(0, 3);
+  const lines = [t.overdueIntro(list.length), ...top.map(x => t.overdueLine(bn(x.b), nw(x.amt), x.late))];
+  if (list.length > 3) lines.push(t.overdueMore(list.length - 3));
+  const text = lines.join('\n'); lastDueNote = text;
+  showDialog({
+    title: t.tBrief, mini: false, onClose: () => closeSheet('sDialog'),
+    body: h('div', { class: 'rows' }, list.map((x, i) => h('div', { class: 'row3' }, h('span', { class: 'n' }, i + 1), h('span', { class: 'nm' }, bn(x.b)), h('div', { class: 'r' }, h('b', {}, fmt(x.amt)), h('span', {}, t.daysLate(x.late)))))),
+    actions: [abtn(t.ok, 'yes', () => closeSheet('sDialog'))]
+  });
+  setDueNote(text, { silent: true });
+  await speakLines(lines);
+}
+
+/* ---------- dialog sheet rendering ---------- */
+function abtn(label, cls, fn) { return h('button', { class: 'abtn ' + cls, type: 'button', onclick: fn }, label); }
+const kv = (k, v, slot) => h('div', { class: 'kv' }, h('span', { class: 'k' }, k), h('span', { class: 'v', 'data-slot': slot || null }, v));
+function showDialog({ title, body = [], actions = [], mini = true, onClose = null }) {
+  $('#sDialog').replaceChildren(...[
+    h('div', { class: 'grab' }),
+    h('div', { class: 'mline', id: 'dDueNote' }, h('span', { class: 'av' }, avLetter()), h('p', {}, lastDueNote),
+      onClose ? h('button', { class: 'xbtn', type: 'button', 'aria-label': T().close, onclick: onClose }, ic('x', 24)) : null),
+    title ? h('div', { class: 'stitle' }, title) : null,
+    h('div', {}, body),
+    mini ? h('div', { class: 'mini', id: 'mini', hidden: true }, waveEl(12, 'sm'), h('span', { id: 'miniText', 'data-ph': T().lsSay })) : null,
+    actions.length ? h('div', { class: 'actions' }, actions) : null].filter(Boolean));
+  openSheet('sDialog'); $('#sDialog').scrollTop = 0; refreshIcons();
+  if (listening && mini) { $('#mini').hidden = false; $('#mini .wave').classList.add('on'); }
+  scheduleFly();
+}
+function summaryCard(extra) {
+  const t = T(), s = ctx.slots, k = ctx.kind, b = s.buyerId ? buyer(s.buyerId) : null, rows = [];
+  if (b) rows.push(kv(t.kBuyer, bn(b), 'buyer'));
+  if (s.amount != null) rows.push(kv(t.kAmount, fmt(s.amount), 'amount'));
+  if (k === 'sale' && s.days != null) rows.push(kv(t.kCredit, t.nDays(s.days), 'days'));
+  if (k === 'sale' && s.date) { rows.push(kv(t.kDate, dstr(s.date))); if (s.days != null) rows.push(kv(t.kDue, dstr(addDays(s.date, s.days)))); }
+  if (k === 'promise' && s.date) rows.push(kv(t.kDate, dstr(s.date), 'date'));
+  if (b && (k === 'payment' || k === 'promise')) rows.push(kv(t.kBal, fmt(buyerBal(b.id))));
+  if (k === 'payment' && b && s.amount != null) rows.push(kv(t.kBal + ' →', fmt(Math.max(0, buyerBal(b.id) - s.amount))));
+  return rows.length ? h('div', { class: 'card' }, rows, extra) : null;
+}
+function keypad(label, onOk) {
+  let v = '';
+  const disp = h('div', { class: 'keypad-disp' }, '0');
+  const upd = () => { disp.textContent = v ? Number(v).toLocaleString('en-IN') : '0'; };
+  const key = (c, cls, fn, aria) => h('button', { type: 'button', class: cls || '', onclick: fn, 'aria-label': aria || c }, c);
+  const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => key(String(n), '', () => { if (v.length < 9) { v += n; upd(); } }));
+  keys.push(key(ic('delete', 24), 'bk', () => { v = v.slice(0, -1); upd(); }, 'Backspace'), key('0', '', () => { if (v) { v += '0'; upd(); } }), key(ic('check', 26), 'go', () => { if (v) onOk(parseInt(v, 10)); }, 'OK'));
+  return h('div', {}, disp, h('div', { class: 'keypad' }, keys));
+}
+function vnBubble(text, sending) {
+  const dur = vnDur(text);
+  const heights = Array.from({ length: 28 }, (_, i) => 6 + ((i * 37) % 20) + (i % 5 === 0 ? 6 : 0));
+  const bars = cls => h('div', { class: 'bars ' + cls }, heights.map(x => h('i', { style: `height:${x}px` })));
+  return h('div', { class: 'chat' },
+    h('div', { class: 'vn' + (sending ? ' sending' : ''), style: `--dur:${dur}s` },
+      h('div', { class: 'vn-row' },
+        h('button', { class: 'play', type: 'button', 'aria-label': 'Play', onclick: previewNote }, ic('play', 22, 'i-play'), ic('pause', 22, 'i-pause')),
+        h('div', { class: 'vn-wave' }, bars(''), bars('fill')),
+        h('span', { class: 'dur' }, `0:${String(dur).padStart(2, '0')}`)),
+      h('p', { class: 'vn-text' }, text),
+      h('div', { class: 'vn-meta' }, new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }), ic('check-check', 16))));
+}
+function renderCtxSheet() {
+  if (!ctx) { closeSheet('sDialog'); return; }
+  const t = T(), s = ctx.slots, b = s.buyerId ? buyer(s.buyerId) : null;
+  const close = () => cancelCtx();
+  const yes = abtn([ic('check', 24), t.yes], 'yes', () => act(synth_p({ yes: true })));
+  const no = abtn([ic('x', 24), t.no], 'no', () => act(synth_p({ no: true })));
+  if ((ctx.stage === 'need_amount' || ctx.stage === 'need_days') && ctx.tapped && ctx.ui == null) ctx.ui = 'keypad';
+  switch (ctx.stage) {
+    case 'need_buyer': {
+      const ids = ctx.cands && ctx.cands.length > 1 ? ctx.cands : S.buyers.map(x => x.id);
+      const body = [summaryCard(), h('div', { class: 'pickgrid' + (ids.length <= 3 ? ' one' : '') }, ids.map(id => abtn(bn(buyer(id)), 'pick', () => act(synth_p({ buyers: { status: 'one', ids: [id] } })))))];
+      if (ctx.ui === 'text') body.push(h('form', { class: 'inline-input', onsubmit: e => { e.preventDefault(); const v = e.target.elements[0].value.trim(); if (v) { stopListening(true); onUtterance(v); } } },
+        h('input', { placeholder: t.typePh, 'aria-label': t.kBuyer }), h('button', { type: 'submit' }, t.search)));
+      return showDialog({ title: t.tBuyer, body, onClose: close });
+    }
+    case 'need_amount': case 'need_days': {
+      const f = ctx.stage === 'need_amount' ? 'amount' : 'days', label = f === 'amount' ? t.tAmount : t.tDays;
+      const body = [summaryCard()];
+      if (ctx.ui === 'keypad') body.push(keypad(label, n => act(synth_p(f === 'amount' ? { amount: n } : { days: n }))));
+      return showDialog({ title: label, body, onClose: close, actions: ctx.ui === 'keypad' ? [] : [abtn([ic('hash', 20), t.keypad], 'alt', () => { ctx.ui = 'keypad'; renderCtxSheet(); })] });
+    }
+    case 'need_date': {
+      const days = Array.from({ length: 7 }, (_, i) => addDays(today(), i + 1));
+      const body = [summaryCard()];
+      if (ctx.ui === 'days') body.push(h('div', { class: 'pickgrid' }, days.map(d => abtn(dstr(d), 'pick', () => act(synth_p({ dateFuture: d }))))));
+      return showDialog({ title: t.tDate, body, onClose: close, actions: ctx.ui === 'days' ? [] : [abtn([ic('calendar', 20), t.pickDay], 'alt', () => { ctx.ui = 'days'; renderCtxSheet(); })] });
+    }
+    case 'big': return showDialog({ title: t.tBig, body: [summaryCard(h('div', { class: 'note' }, ic('triangle-alert', 16), fmt(Math.round(usualInvoice(b.id))) + ' → ' + fmt(s.amount)))], actions: [yes, no] });
+    case 'confirm': return showDialog({
+      title: ctx.kind === 'sale' ? t.tSale : ctx.kind === 'payment' ? t.tPay : t.tPromise,
+      body: [summaryCard(), ctx.kind === 'promise' ? h('div', { class: 'note' }, ic('flag', 16), t.followFlag + ' · ' + dshort(s.date)) : null], actions: [yes, no]
+    });
+    case 'send': case 'playing': {
+      const sending = ctx.stage === 'playing';
+      return showDialog({
+        title: t.tRem, onClose: sending ? null : close, mini: !sending,
+        body: [h('div', { class: 'to' }, ic('user', 16), bn(b) + ' · ' + L[noteLang(b)].langName), vnBubble(ctx.draft, sending), h('p', { class: 'simnote' }, ic('info', 18), t.vnSim)],
+        actions: sending ? [] : [abtn([ic('send', 22), t.bSend], 'yes', () => act(synth_p({ yes: true }))), abtn([ic('refresh-cw', 20), t.bChange], 'alt', changeDraft)]
+      });
+    }
+  }
+}
+
+/* =====================================================================
+   9b. Understood card + language
+   ===================================================================== */
+function renderUnderstood(p, stage) {
+  const b = p.buyers, o = {
+    heard: p.text, reply_language: S.lang, intent: p.intent,
+    buyer: b.status === 'none' ? null : { match: b.status, candidates: b.ids.map(id => bnIn(buyer(id), 'en')) },
+    amount: p.amount, credit_days: p.days,
+    date: p.intent === 'promise' ? p.dateFuture : p.intent === 'sale' ? p.datePast : null
+  };
+  if (p.yes) o.yes = true; if (p.no) o.no = true; if (p.undo) o.undo = true;
+  o.highlights = (p.spans || []).filter(s => s.role).map(s => `${s.role}:${s.text.replace(/[,.?!]$/, '')}`);
+  if (stage) o.next_step = stage;
+  const json = esc(JSON.stringify(o, null, 2))
+    .replace(/&quot;([^&]+?)&quot;:/g, '<span class="k">"$1"</span>:')
+    .replace(/: &quot;(.*?)&quot;/g, ': <span class="s">"$1"</span>')
+    .replace(/: (-?\d+(\.\d+)?)/g, ': <span class="nu">$1</span>')
+    .replace(/: (null|true|false)/g, ': <span class="nl">$1</span>');
+  $('#understood').innerHTML = json;
+}
+function applyStatic() {
+  const t = T();
+  document.documentElement.lang = S.lang;
+  $('#mic').title = $('#lsMic').title = t.aMic; $('#mic').setAttribute('aria-label', t.aMic); $('#lsMic').setAttribute('aria-label', t.aMic);
+  $('#kbBtn').title = t.aKb; $('#kbBtn').setAttribute('aria-label', t.aKb);
+  $('#lsClose').setAttribute('aria-label', t.lsClose);
+  $('#lsWave').replaceChildren(...waveEl(28).children);
+  setLangChip(); renderAll(); renderPanel(); renderWelcome(); renderHint();
+}
+function setLang(l) {
+  if (l === S.lang) return;
+  S.lang = l; save(); applyStatic();
+  if (ctx) renderCtxSheet(); else if (current === 'sDetail' && detailId) openDetail(detailId);
+}
+
+/* =====================================================================
+   10b. Guided story (desktop panel; stacks under the phone on narrow screens)
+   ===================================================================== */
+const q = s => '“' + s + '”';
+const STORY = [
+  {
+    title: 'Record a sale',
+    happened: 'Rameshbhai sends ₹40,000 of cartons to Gupta Traders on 30 days’ credit.',
+    says: 'Sold 40,000 worth to Gupta Traders on 30 days credit', then: 'Yes',
+    hinglish: 'Gupta Traders ko 40,000 ka maal diya, 30 din ka credit',
+    does: 'Picks out the buyer, amount and credit days, reads them back, and saves the bill with its due date once he says “Yes”.',
+    run: async s => { await simulateSpeech(s.says); await autoYes(); }
+  },
+  {
+    title: 'Who owes me today?',
+    happened: 'Next morning he wants to know whom to chase before he leaves the workshop.',
+    says: 'Who owes me money today?',
+    hinglish: 'Aaj kiska paisa baaki hai?',
+    does: 'Reads out every late buyer, most overdue first, with the amount and how many days late.',
+    run: s => simulateSpeech(s.says),
+    none: () => {
+      const late = S.buyers.filter(b => lateDays(b.id) > 0).sort((a, c) => lateDays(c.id) - lateDays(a.id));
+      if (!late.length) return 'Nothing was saved — DueNote checked and nobody is late.';
+      return `Nothing was saved — DueNote only read out the list: ${late.length} buyer${late.length > 1 ? 's' : ''} late, ${fmt(sumBy(late, b => overdueAmt(b.id)))} overdue in total. Most overdue: ${bnIn(late[0], 'en')}, ${lateDays(late[0].id)} days.`;
+    }
+  },
+  {
+    title: 'Send a reminder',
+    happened: 'Gupta Traders is late. Rameshbhai wants a polite nudge without an awkward phone call.',
+    says: 'Remind Gupta Traders', then: 'Yes',
+    hinglish: 'Gupta Traders ko yaad dilao',
+    does: 'Drafts a polite voice note with the exact amount due, and sends it once he says “Yes”.',
+    run: async s => { await simulateSpeech(s.says); await autoYes(); }
+  },
+  {
+    title: 'Buyer promises Friday',
+    happened: 'Gupta Traders calls back: “I’ll pay by Friday.”',
+    says: 'Gupta Traders said he will pay by Friday', then: 'Yes',
+    hinglish: 'Gupta Traders ne kaha Friday tak dega',
+    does: 'Saves the promise and sets a follow-up for Friday.',
+    run: async s => { await simulateSpeech(s.says); await autoYes(); }
+  },
+  {
+    title: 'Part payment received',
+    happened: 'Gupta Traders sends ₹20,000 by UPI — only part of what is due.',
+    says: 'Gupta Traders paid 20,000', then: 'Yes',
+    hinglish: 'Gupta Traders ne 20,000 diye',
+    does: 'Applies it to the oldest bill first and tells him how much is still left.',
+    run: async s => { await simulateSpeech(s.says); await autoYes(); }
+  },
+  {
+    title: 'Promise broken twice → dispute file',
+    happened: 'Friday passes and the rest never comes. It is the second promise Gupta Traders has broken.',
+    says: null, saysNote: 'Nothing — time passes. The demo moves the calendar to the day after Friday.',
+    does: 'Marks the promise as broken and, after the second miss, prepares a one-page dispute file with bills, payments, reminders and promises.',
+    run: () => storyBroken()
+  },
+  {
+    title: 'Noisy workshop',
+    happened: 'The machines are running. DueNote only catches part of what he says, then just noise.',
+    says: 'Sold goods to Gupta Traders on 30 days credit', thenNoise: true,
+    hinglish: 'Gupta Traders ko maal diya, 30 din ka credit… [machine noise]',
+    does: 'Asks again for the missing amount. After two unclear tries it stops asking and offers a number keypad instead.',
+    run: () => runSeq(['Sold goods to Gupta Traders on 30 days credit', 'shhh krrr', '']),
+    none: () => 'Nothing saved yet — DueNote will not guess a number it did not hear. It is waiting for the amount on the keypad.',
+    afterHint: 'Your turn: type an amount on the phone keypad (for example 15000), press ✓, then tap Yes. This box will update.'
+  }
+];
+let storyIdx = 0, storyBusy = false, storyLive = -1;
+const storyRes = [];
+
+async function autoYes() {
+  await sleep(FAST ? 300 : 1500);
+  if (ctx && ['confirm', 'send', 'big'].includes(ctx.stage)) await onUtterance('Yes');
+}
+async function storyBroken() {
+  stopSpeaking(); stopListening(true); voiceMode = false; hideToast(); hideSay();
+  ctx = null; ['sDialog', 'sListen', 'sDetail', 'sType'].forEach(closeSheet);
+  if (!promisesOf('b1').some(p => pStatus(p) === 'open')) {
+    await simulateSpeech('Gupta Traders said he will pay by Friday'); await autoYes(); await sleep(FAST ? 300 : 1200);
+  }
+  const open = promisesOf('b1').filter(p => pStatus(p) === 'open').sort((x, y) => x.date.localeCompare(y.date))[0];
+  if (!open) return;
+  S.offset = (S.offset || 0) + Math.max(1, diffDays(open.date, today()) + 1); save();
+  ['sDialog', 'sListen', 'sDetail', 'sType'].forEach(closeSheet);
+  renderAll();
+  const b = buyer('b1'), n = brokenCount('b1');
+  const msg = `${bn(b)} missed the ${L.en.wd[fromISO(open.date).getDay()]} promise. That is ${n} broken promise${n > 1 ? 's' : ''}.` + (n >= 2 ? ' Dispute file is ready.' : '');
+  setDueNote(msg, { silent: true }); reveal('b1', msg, { tone: 'red' });
+  await speak(msg);
+  await sleep(FAST ? 2200 : 1200);
+  openDetail('b1');
+}
+
+function snapshot() {
+  const by = {};
+  S.buyers.forEach(b => {
+    const op = promisesOf(b.id).filter(p => pStatus(p) === 'open').sort((x, y) => x.date.localeCompare(y.date))[0];
+    by[b.id] = {
+      bal: buyerBal(b.id), late: lateDays(b.id), broken: brokenCount(b.id), promise: op ? op.date : null,
+      rems: S.reminders.filter(r => r.buyerId === b.id).length,
+      inv: invoicesOf(b.id).map(i => i.id), pays: S.payments.filter(p => p.buyerId === b.id).map(p => p.id)
+    };
+  });
+  return { today: today(), by };
+}
+const lateTxt = n => n > 0 ? `${n} day${n === 1 ? '' : 's'}` : 'not late';
+/* before → after, in plain English, per buyer */
+function describe(a, z) {
+  const out = [], nb = s => s.replace(/ /g, ' '), ds = s => nb(dshort(s, 'en')), dl = s => { const d = fromISO(s); return nb(`${L.en.wd[d.getDay()].slice(0, 3)} ${d.getDate()} ${L.en.mo[d.getMonth()]}`); };
+  const shift = diffDays(z.today, a.today);
+  if (shift) out.push({ name: 'Calendar', items: [{ label: 'Today', from: dl(a.today), to: dl(z.today) }] });
+  let lateOnly = 0;
+  S.buyers.forEach(b => {
+    const x = a.by[b.id], y = z.by[b.id]; if (!x || !y) return;
+    const items = [];
+    if (x.bal !== y.bal) items.push({ label: 'Balance', from: fmt(x.bal), to: fmt(y.bal) });
+    y.inv.filter(id => !x.inv.includes(id)).forEach(id => { const i = S.invoices.find(v => v.id === id); if (i) items.push({ text: `New bill ${fmt(i.amount)} · ${i.days} days credit · Due ${ds(i.due)}` }); });
+    if (x.inv.some(id => !y.inv.includes(id))) items.push({ text: 'A bill was removed (undo)' });
+    y.pays.filter(id => !x.pays.includes(id)).forEach(id => { const p = S.payments.find(v => v.id === id); if (p) items.push({ text: `Payment of ${fmt(p.amount)} recorded` }); });
+    if (x.pays.some(id => !y.pays.includes(id))) items.push({ text: 'A payment was removed (undo)' });
+    if (x.rems !== y.rems) items.push({ label: 'Reminders sent', from: String(x.rems), to: String(y.rems) + (y.rems > x.rems ? ' (voice note today)' : '') });
+    if (x.promise !== y.promise) {
+      if (y.promise) items.push({ label: 'Promise to pay', from: x.promise ? dl(x.promise) : 'none', to: dl(y.promise) });
+      else if (y.broken > x.broken) items.push({ text: `Promise for ${dl(x.promise)} was missed`, bad: true });
+      else if (y.pays.length > x.pays.length) items.push({ text: `Promise for ${dl(x.promise)} kept` });
+      else items.push({ label: 'Promise to pay', from: dl(x.promise), to: 'none' });
+    }
+    if (x.broken !== y.broken) items.push({ label: 'Broken promises', from: String(x.broken), to: String(y.broken), bad: y.broken > x.broken });
+    if (x.broken < 2 && y.broken >= 2) items.push({ text: 'Dispute file unlocked', bad: true, dispute: b.id });
+    if (items.length) {
+      if (x.late !== y.late) items.push({ label: 'Late by', from: lateTxt(x.late), to: lateTxt(y.late), bad: y.late > x.late });
+      out.push({ id: b.id, name: bnIn(b, 'en'), items });
+    } else if (x.late !== y.late) lateOnly++;
+  });
+  if (lateOnly) out.push({ name: 'Other buyers', items: [{ text: `${lateOnly} other late buyer${lateOnly > 1 ? 's are' : ' is'} now further overdue` }] });
+  return out;
+}
+function storyDataChanged() {
+  const r = storyRes[storyLive];
+  if (r && r.done) { r.after = snapshot(); if (storyIdx === storyLive) renderPanel(); }
+}
+async function playStory(i) {
+  if (storyBusy) return;
+  storyBusy = true; storyIdx = i; storyLive = i;
+  storyRes[i] = { before: snapshot(), after: null, done: false };
+  renderPanel();
+  const narrow = matchMedia('(max-width: 899px)').matches;
+  if (narrow) $('#device').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  try { await STORY[i].run(STORY[i]); } catch (e) { console.error(e); }
+  storyRes[i].after = snapshot(); storyRes[i].done = true; storyBusy = false;
+  renderPanel();
+  if (!narrow) { const box = $('#changed'); if (box) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
+function goStory(i) { if (storyBusy || i < 0 || i >= STORY.length) return; storyIdx = i; renderPanel(); }
+function changedBox(i) {
+  const r = storyRes[i]; if (!r || !r.done) return null;
+  const groups = describe(r.before, r.after || snapshot()), s = STORY[i];
+  const dispute = groups.flatMap(g => g.items).find(it => it.dispute);
+  const row = it => it.label
+    ? h('div', { class: 'row' + (it.bad ? ' bad' : '') }, h('span', { class: 'lb' }, it.label), h('span', { class: 'val' }, h('span', { class: 'fr' }, it.from), ' → ', h('span', { class: 'aft' }, it.to)))
+    : h('div', { class: 'row' + (it.bad ? ' bad' : '') }, h('span', { class: 'tx' }, it.text));
+  return h('section', { class: 'changed', id: 'changed', 'aria-live': 'polite' },
+    h('h4', {}, groups.length ? '✓ What changed' : 'What changed'),
+    groups.length ? groups.map(g => h('div', { class: 'grp' }, h('div', { class: 'gname' }, g.name), g.items.map(row)))
+      : h('p', { class: 'none' }, s.none ? s.none() : 'Nothing was saved.'),
+    h('div', { class: 'cta' },
+      dispute ? h('button', { class: 'pbtn primary', type: 'button', onclick: () => openDispute(dispute.dispute) }, '📄 Open dispute file') : null,
+      i < STORY.length - 1 ? h('button', { class: 'pbtn', type: 'button', onclick: () => goStory(i + 1) }, 'Next step →') : null));
+}
+function renderPanel() {
+  const i = storyIdx, s = STORY[i], r = storyRes[i], playing = storyBusy && storyLive === i;
+  const sec = (label, body) => h('div', { class: 'sec' }, h('div', { class: 'eyebrow' }, label), body);
+  const says = s.says
+    ? h('div', {},
+      h('div', { class: 'says' }, q(s.says),
+        s.then ? h('div', { class: 'then' }, 'then, when DueNote reads it back: ', h('b', {}, q(s.then))) : null,
+        s.thenNoise ? h('div', { class: 'then' }, 'then only machine noise: ', h('b', {}, q('shhh… krrr…')), ' and silence') : null),
+      h('div', { class: 'trans' }, 'In Hinglish he would say: ' + q(s.hinglish)))
+    : h('p', {}, s.saysNote);
+  $('#story').replaceChildren(...[
+    h('div', { class: 'who' }, h('span', { class: 'eyebrow' }, 'Guided story'),
+      h('button', { class: 'linkbtn', type: 'button', disabled: storyBusy, onclick: restartStory }, '↺ Restart with fresh data')),
+    h('p', { class: 'char' }, 'Rameshbhai runs a packaging unit in Ahmedabad.'),
+    h('div', { class: 'prog' }, h('b', { id: 'stepOf' }, `Step ${i + 1} of ${STORY.length}`),
+      h('div', { class: 'nav' },
+        h('button', { type: 'button', id: 'storyBack', disabled: i === 0 || storyBusy, onclick: () => goStory(i - 1) }, '← Back'),
+        h('button', { type: 'button', id: 'storyNext', disabled: i === STORY.length - 1 || storyBusy, onclick: () => goStory(i + 1) }, 'Next →'))),
+    h('div', { class: 'bar', 'aria-hidden': 'true' }, STORY.map((_, k) => h('i', { class: k === i ? 'on' : (storyRes[k] && storyRes[k].done ? 'done' : '') }))),
+    h('article', { class: 'scard' },
+      h('h3', {}, s.title),
+      sec('What happened', h('p', {}, s.happened)),
+      sec('He says', says),
+      sec('DueNote does', h('p', {}, s.does)),
+      h('button', { class: 'pbtn primary play-step', id: 'playStep', type: 'button', disabled: storyBusy, onclick: () => playStory(i) },
+        playing ? 'Playing on the phone…' : r && r.done ? '↻ Play this step again' : '▶ Play this step'),
+      r && r.done && s.afterHint ? h('p', { class: 'hintline' }, s.afterHint) : null),
+    changedBox(i)].filter(Boolean));
+}
+function restartStory() { if (storyBusy) return; resetDemo(); }
+
+/* ---------- phone home: welcome card (first launch) + rotating "Try:" line ---------- */
+const WKEY = 'duenote_welcomed';
+function renderWelcome() {
+  const el = $('#welcome'); let seen = false;
+  try { seen = localStorage.getItem(WKEY) === '1'; } catch (e) { /* storage blocked: show it */ }
+  if (seen) { el.hidden = true; return; }
+  const t = T();
+  const dismiss = () => { try { localStorage.setItem(WKEY, '1'); } catch (e) { /* ignore */ } el.hidden = true; };
+  el.replaceChildren(
+    h('div', { class: 'wt' }, h('h2', {}, t.welcomeT), h('button', { class: 'xbtn', type: 'button', 'aria-label': t.close, onclick: dismiss }, ic('x', 22))),
+    h('p', {}, t.welcomeP),
+    h('div', { class: 'ex' }, t.welcomeEx.map(x => h('button', { type: 'button', onclick: () => simulateSpeech(x) }, q(x)))),
+    h('button', { class: 'got', type: 'button', onclick: dismiss }, t.gotIt));
+  el.hidden = false; refreshIcons();
+}
+let hintI = 0;
+function setHintTry() {
+  const t = T(), ex = t.examples[hintI % t.examples.length], b = $('#hintTry');
+  b.replaceChildren(t.tryL + ' ', h('q', {}, ex)); b.dataset.ex = ex; b.setAttribute('aria-label', `${t.tryL} ${ex}`);
+}
+function renderHint() { $('#hintLbl').textContent = T().tapLbl; setHintTry(); }
+
+async function simulateSpeech(text) {
+  stopSpeaking(); stopListening(true); voiceMode = false; hideToast(); hideSay();
+  ['sDetail', 'sType'].forEach(closeSheet);
+  if (ctx) { ctx = null; closeSheet('sDialog'); }
+  fails = 0; openListen();
+  const words = text.split(' '); let acc = '';
+  for (const w of words) { acc += (acc ? ' ' : '') + w; setLive(acc, true); await sleep(FAST ? 0 : 90); }
+  return onUtterance(text);
+}
+async function demoBroken() {
+  stopSpeaking(); ctx = null; ['sDialog', 'sListen', 'sDetail', 'sType'].forEach(closeSheet); hideToast();
+  if (!promisesOf('b1').some(p => pStatus(p) === 'open')) {
+    await simulateSpeech('Gupta Traders ne kaha Friday tak dega');
+    await sleep(FAST ? 300 : 900);
+    await act(synth_p({ yes: true }));
+    await sleep(FAST ? 300 : 700);
+  }
+  const open = promisesOf('b1').find(p => pStatus(p) === 'open');
+  if (open) { S.offset = (S.offset || 0) + Math.max(1, diffDays(open.date, today()) + 1); save(); }
+  hideToast(); renderAll(); openDetail('b1');
+}
+
+/* ---------- noisy-input simulator ---------- */
+const SCEN = [
+  { name: 'Silence twice (no flow) → type box', seq: ['', ''] },
+  { name: 'Garbled buyer + number words → fuzzy match', seq: ['gupt traders ko chalis hajaar ka mal diya tees din credit'] },
+  { name: 'Ambiguous buyer → two buttons', seq: ['Gupta ko 40 hazaar ka maal diya 30 din ka credit'] },
+  { name: 'Missing amount, then noise ×2 → keypad', seq: ['Gupta Traders ko maal diya 30 din ka credit', 'shhh krrr', ''] },
+  { name: 'Unknown buyer name → pick list', seq: ['Verma Traders ko 50 hazaar ka maal diya 15 din'] },
+  { name: 'Amount > 10× usual → extra confirm', seq: ['Gupta Traders ko paanch lakh ka maal diya 30 din ka credit'] },
+  { name: 'Mixed language numbers', seq: ['Gupta Steel ko forty five thousand ka maal diya, credit tees din'] },
+  { name: 'Undo last by voice', seq: ['undo last'] }
+];
+let simBusy = false;
+async function runSeq(seq) {
+  voiceMode = false; stopListening(true);
+  ['sDetail', 'sType'].forEach(closeSheet); hideToast(); hideSay();
+  if (ctx) { ctx = null; closeSheet('sDialog'); }
+  fails = 0;
+  for (let k = 0; k < seq.length; k++) {
+    const line = seq[k];
+    if (line === '') {
+      if (!ctx && current !== 'sListen') openListen();
+      setLive('', true); const el = liveEl(); if (el) { el.textContent = '…'; el.classList.add('interim'); }
+      await sleep(FAST ? 150 : 900); await fail();
+    } else if (k === 0) await simulateSpeech(line);
+    else await onUtterance(line);
+    await sleep(FAST ? 250 : 1200);
+  }
+}
+async function runSim(i) {
+  if (simBusy) return; simBusy = true;
+  await runSeq(SCEN[i].seq);
+  simBusy = false;
+  const sel = $('#simSel'); sel.selectedIndex = (i + 1) % SCEN.length;
+}
+
+/* =====================================================================
+   12. Wiring
+   ===================================================================== */
+function micTap() {
+  if (listening) { stopListening(false); return; }
+  if (ctx && ctx.stage === 'playing') return;
+  hideToast(); voiceMode = true; startListening();
+}
+$('#mic').addEventListener('click', micTap);
+$('#lsMic').addEventListener('click', micTap);
+$('#kbBtn').addEventListener('click', () => { voiceMode = false; stopListening(true); stopSpeaking(); hideToast(); openType(); });
+$('#lsClose').addEventListener('click', () => { closeListen(); if (ctx) renderCtxSheet(); });
+$('#scrim').addEventListener('click', closeOverlay);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlay(); });
+$('#simSel').replaceChildren(...SCEN.map((s, i) => h('option', { value: i }, `${i + 1}. ${s.name}`)));
+$('#simBtn').addEventListener('click', () => runSim(+$('#simSel').value));
+$('#clockBtn').addEventListener('click', () => { S.offset = (S.offset || 0) + 1; save(); renderAll(); notify('Clock: ' + dstr(today(), 'en')); });
+function resetDemo() {
+  stopSpeaking(); stopListening(true);
+  const lang = S.lang; try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+  S = seed(); S.lang = lang; save(); ctx = null; convo = []; ['sDialog', 'sListen', 'sDetail', 'sType'].forEach(closeSheet); hideToast(); hideSay();
+  $('#dispute').hidden = true;
+  clearOpen = false; storyRes.length = 0; storyLive = -1; storyIdx = 0;
+  applyStatic(); setDueNote(T().hello, { silent: true }); $('#understood').innerHTML = '<span class="nl">Demo data reset.</span>';
+  $('#scroller').scrollTop = 0;
+}
+$('#resetBtn').addEventListener('click', resetDemo);
+function tickClock() { $('#clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); }
+tickClock(); setInterval(tickClock, 20000);
+
+/* rotating example above the mic; tapping it plays that phrase */
+$('#hintTry').addEventListener('click', () => simulateSpeech($('#hintTry').dataset.ex));
+setInterval(() => {
+  if (document.hidden) return;
+  const b = $('#hintTry'); b.classList.add('fade');
+  setTimeout(() => { hintI++; setHintTry(); b.classList.remove('fade'); }, 300);
+}, 4000);
+/* sticky header gets a shadow once the list scrolls under it */
+$('#scroller').addEventListener('scroll', () => $('#hdr').classList.toggle('stuck', $('#scroller').scrollTop > 4), { passive: true });
+
+applyStatic(); refreshIcons();
+setDueNote(T().hello, { silent: true });
+/* always open on the top of the phone home and the top of the page */
+try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
+$('#scroller').scrollTop = 0; window.scrollTo(0, 0);
+
+/* test hooks (harmless in production) */
+window.__duenote = { get S() { return S; }, get ctx() { return ctx; }, get current() { return current; }, get storyBusy() { return storyBusy; }, playStory, goStory, resetDemo, analyze, matchBuyers, numWords, tokenize, handle, onUtterance, simulateSpeech, quick, openDetail, openDispute, demoBroken, runSim, SCEN, seed, today, closeOverlay };
+})();
+</script>
+</body>
+</html>
