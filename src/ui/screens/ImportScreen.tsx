@@ -1,121 +1,146 @@
-import { ArrowLeft, FileSpreadsheet, Upload } from 'lucide-react';
+import { useRef } from 'react';
+import { AlertTriangle, ArrowLeft, Download, FileSpreadsheet, Info, Replace, Upload, X } from 'lucide-react';
 import { formatINR } from '../../domain/money';
+import { formatIndianMobile } from '../../domain/phone';
 import { fullDate } from '../../app/i18n';
-import { BOOKS_ADAPTERS } from '../../integrations/books/adapters';
-import { MAPPING_FIELDS, type BooksAdapterId, type ColumnMapping } from '../../integrations/books/types';
-import { SAMPLE_FILES } from '../../integrations/samples';
+import { ACCEPTED_FILES, HEADER_ALIASES, OPTIONAL_FIELDS, REQUIRED_FIELDS } from '../../integrations/books/fileImport';
 import { useAppState, useStore, useT } from '../useStore';
-import { Btn, SourceTag } from '../components';
+import { Btn } from '../components';
 
-const SOURCES: BooksAdapterId[] = ['tally', 'vyapar', 'khatabook', 'csv'];
+type AppId = 'tally' | 'vyapar' | 'mybillbook' | 'khatabook';
+const APPS: [AppId, string][] = [['tally', 'Tally'], ['vyapar', 'Vyapar'], ['mybillbook', 'myBillBook'], ['khatabook', 'Khatabook']];
+const PREVIEW_ROWS = 10;
+const SAMPLE_CSV = '/samples/duenote-sample.csv';
+const SAMPLE_XLSX = '/samples/tally-outstanding-sample.xlsx';
 
+/** Import from Tally / Excel / CSV: pick a file → preview → Replace / Add / Cancel. The file never leaves the device. */
 export function ImportScreen() {
   const s = useStore(); const st = useAppState(); const t = useT();
   const ses = st.importSession ?? { step: 'source' as const };
   const lang = st.data.settings.uiLang;
-  const label = (id: BooksAdapterId) => (id === 'csv' ? t.other : BOOKS_ADAPTERS[id].label);
+  const input = useRef<HTMLInputElement>(null);
 
-  const upload = (id: BooksAdapterId, f: File | undefined) => {
+  const pick = () => input.current?.click();
+  const read = (f: File | undefined) => {
     if (!f) return;
-    void f.text().then(text => s.importFile(id, { name: f.name, text }));
+    const isText = /\.(csv|txt)$/i.test(f.name);
+    (isText ? f.text() : f.arrayBuffer())
+      .then(data => s.importFile({ name: f.name, data }))
+      .catch(() => s.importError('This file could not be read.'));
   };
+
+  const fileInput = (
+    <input ref={input} type="file" accept={ACCEPTED_FILES} className="sr-only" tabIndex={-1} aria-hidden data-testid="import-file"
+      onChange={e => { read(e.target.files?.[0]); e.target.value = ''; }} />
+  );
 
   return (
     <div className="flex flex-col gap-4 pb-4">
       <div className="sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-paper/95 px-2 py-2 backdrop-blur">
         <button type="button" onClick={() => (ses.step === 'source' ? s.goHome() : s.openImport())} aria-label={t.back} className="grid size-11 place-items-center rounded-xl"><ArrowLeft /></button>
-        <h1 className="text-xl font-bold">{t.importTitle}</h1>
+        <h1 className="min-w-0 truncate text-xl font-bold">{t.importTitle}</h1>
       </div>
+      {fileInput}
 
       {ses.step === 'source' && (
         <>
-          <p className="text-[15px] text-muted">{t.importFrom}</p>
-          {ses.error && <p className="rounded-xl bg-red-soft p-3 text-sm text-red ring-1 ring-red/30">{ses.error}</p>}
-          <div className="space-y-3">
-            {SOURCES.map(id => (
-              <div key={id} className="rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line" data-source={id}>
-                <div className="mb-3 flex items-center gap-2">
-                  <FileSpreadsheet className="text-brand" />
-                  <span className="text-lg font-semibold">{label(id)}</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Btn tone="soft" size="sm" onClick={() => s.importFile(id, SAMPLE_FILES[id])} data-testid={`sample-${id}`}>{t.useSample}</Btn>
-                  <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-card px-3 text-sm font-semibold ring-1 ring-line">
-                    <Upload size={16} />{t.uploadCsv}
-                    <input type="file" accept=".csv,text/csv" className="sr-only" onChange={e => upload(id, e.target.files?.[0])} />
-                  </label>
-                </div>
-                <p className="mt-2 truncate text-[12px] text-muted">{t.sampleOf(label(id))}: {SAMPLE_FILES[id].name}</p>
-              </div>
+          <p className="text-[15px] text-muted">{t.importIntro}</p>
+          {ses.error && <p role="alert" className="rounded-xl bg-red-soft p-3 text-sm text-red ring-1 ring-red/30" data-testid="import-error">{ses.error}</p>}
+          <Btn tone="primary" size="lg" className="w-full" onClick={pick} data-testid="choose-file"><Upload size={20} />{t.chooseFile}</Btn>
+
+          <section className="space-y-2" aria-label={t.fromApp}>
+            <h2 className="text-[13.5px] font-bold uppercase tracking-wider text-muted">{t.fromApp}</h2>
+            {APPS.map(([id, label]) => (
+              <button key={id} type="button" onClick={pick} data-source={id}
+                className="flex w-full items-start gap-3 rounded-2xl bg-card p-3.5 text-left shadow-sm ring-1 ring-line transition-colors hover:bg-chip/40">
+                <FileSpreadsheet className="mt-0.5 shrink-0 text-brand" size={20} />
+                <span className="min-w-0">
+                  <span className="block text-[16px] font-semibold text-ink">{label}</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-muted">{t.appHow[id]}</span>
+                </span>
+              </button>
             ))}
-          </div>
+          </section>
+
+          <section className="space-y-2 rounded-2xl bg-card p-4 text-[14px] shadow-sm ring-1 ring-line" data-testid="import-format">
+            <h2 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink"><Info size={16} />{t.formatTitle}</h2>
+            <p><span className="font-semibold">{t.formatRequired}:</span> <code>{REQUIRED_FIELDS.join(', ')}</code></p>
+            <p><span className="font-semibold">{t.formatOptional}:</span> <code>{OPTIONAL_FIELDS.join(', ')}</code> <span className="text-muted">(language: gu / hi / en)</span></p>
+            <p className="text-muted">{t.formatNotes}</p>
+            <details className="text-muted">
+              <summary className="cursor-pointer font-semibold text-ink">{t.formatAliases}</summary>
+              <ul className="mt-1 space-y-0.5 text-[13px]">
+                {[...REQUIRED_FIELDS, ...OPTIONAL_FIELDS].map(f => <li key={f}><code>{f}</code>: {HEADER_ALIASES[f].slice(1).join(', ')}</li>)}
+              </ul>
+            </details>
+            <div className="flex flex-col gap-1.5 pt-1">
+              <a href={SAMPLE_CSV} download className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand underline underline-offset-2" data-testid="sample-csv"><Download size={16} />{t.downloadSampleCsv}</a>
+              <a href={SAMPLE_XLSX} download className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand underline underline-offset-2" data-testid="sample-xlsx"><Download size={16} />{t.downloadSampleXlsx}</a>
+            </div>
+          </section>
         </>
       )}
 
-      {ses.step === 'mapping' && ses.headers && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">{t.mapTitle}</h2>
-          <p className="text-[15px] text-muted">{t.mapHint}</p>
-          <p className="truncate text-[13px] text-muted">{ses.file?.name}</p>
-          {MAPPING_FIELDS.map(({ field, required }) => (
-            <label key={field} className="flex items-center justify-between gap-3 rounded-xl bg-card p-3 ring-1 ring-line">
-              <span className="text-[15px] font-semibold">{t.field[field]}{required && <span className="ml-1 text-[12px] font-normal text-red">({t.required})</span>}</span>
-              <select data-field={field} value={(ses.mapping as Partial<ColumnMapping>)?.[field] ?? ''} onChange={e => s.setMapping(field, e.target.value)}
-                className="min-h-11 max-w-[50%] rounded-xl bg-paper px-2 text-[15px] ring-1 ring-line">
-                <option value="">{t.notMapped}</option>
-                {ses.headers!.map(h => <option key={h} value={h}>{h}</option>)}
-              </select>
-            </label>
-          ))}
-          {ses.sampleRows && (
-            <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-line">
-              <table className="w-full text-left text-[12px]">
-                <thead><tr>{ses.headers.map(h => <th key={h} className="whitespace-nowrap border-b border-line px-2 py-1">{h}</th>)}</tr></thead>
-                <tbody>{ses.sampleRows.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k} className="whitespace-nowrap px-2 py-1">{c}</td>)}</tr>)}</tbody>
-              </table>
-            </div>
-          )}
-          {ses.error && <p className="text-sm text-red">{ses.error}</p>}
-          <Btn tone="primary" size="lg" className="w-full" disabled={!ses.mapping?.buyerName || !ses.mapping?.amount} onClick={() => s.applyMapping()}>{t.continue}</Btn>
-        </section>
-      )}
-
-      {ses.step === 'preview' && ses.result && ses.rows && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">{t.previewTitle(ses.rows.length + ses.result.skipped.length, label(ses.result.adapter))}</h2>
-          <div className="rounded-xl bg-card p-3 ring-1 ring-line">
-            <p className="mb-1 text-[13px] font-semibold text-muted">{t.mappedColumns}</p>
-            <ul className="space-y-0.5 text-[14px]">
-              {Object.entries(ses.result.mapping).filter(([, v]) => v).map(([k, v]) => (
-                <li key={k} className="flex justify-between gap-2"><span className="text-muted">{t.field[k]}</span><span className="truncate font-semibold">“{v}”</span></li>
+      {ses.step === 'preview' && ses.parsed && (() => {
+        const p = ses.parsed;
+        return (
+          <section className="space-y-3" data-testid="import-preview">
+            <h2 className="truncate text-lg font-semibold">{t.previewTitle(p.fileName)}</h2>
+            <div className="grid grid-cols-3 gap-2">
+              {[[t.statBuyers, String(p.buyers), 'preview-buyers'], [t.statBills, String(p.bills), 'preview-bills'], [t.statTotal, formatINR(p.total), 'preview-total']].map(([k, v, id]) => (
+                <div key={id} className="rounded-xl bg-card p-2.5 ring-1 ring-line">
+                  <p className="text-[12px] font-semibold text-muted">{k}</p>
+                  <p className="truncate text-[17px] font-bold tabular-nums" data-testid={id}>{v}</p>
+                </div>
               ))}
-            </ul>
-          </div>
-          <ul className="space-y-2" data-testid="import-preview">
-            {ses.rows.map(r => (
-              <li key={r.bill.row} data-status={r.status} className={`rounded-xl p-3 ring-1 ${r.status === 'duplicate' ? 'bg-chip ring-line' : 'bg-card ring-line'}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="min-w-0 truncate font-semibold">{r.bill.buyerName}</span>
-                  <span className="shrink-0 font-bold tabular-nums">{formatINR(r.bill.amount)}</span>
-                </div>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
-                  <span>{r.bill.billNo}</span><span>· {t.dueDate}: {fullDate(r.bill.dueDate, lang)}</span>
-                  {r.status === 'duplicate'
-                    ? <span className="rounded-md bg-gold-soft px-1.5 py-0.5 text-[12px] font-semibold text-gold-ink">{t.rowDuplicate}</span>
-                    : <span className="rounded-md bg-green-soft px-1.5 py-0.5 text-[12px] font-semibold text-green">{t.rowNew}{r.newBuyer ? ` · ${t.rowNewBuyer}` : ''}</span>}
-                </div>
-              </li>
-            ))}
-            {ses.result.skipped.map(k => (
-              <li key={`s${k.row}`} className="rounded-xl bg-chip p-3 text-[13px] text-muted ring-1 ring-line">{t.rowSkipped} · row {k.row}: {k.reason}</li>
-            ))}
-          </ul>
-          <div className="flex items-center gap-2 text-[13px] text-muted"><SourceTag label={t.from(t.sourceName[ses.result.source])} /></div>
-          <Btn tone="primary" size="lg" className="w-full" data-testid="import-commit" disabled={!ses.rows.some(r => r.status === 'new')} onClick={() => void s.importCommit()}>
-            {t.addBills(ses.rows.filter(r => r.status === 'new').length)}
-          </Btn>
-        </section>
-      )}
+            </div>
+
+            <div>
+              <p className="mb-1.5 text-[13px] font-semibold text-muted">{t.firstRows(Math.min(PREVIEW_ROWS, p.rows.length))}</p>
+              <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-line">
+                <table className="w-full text-left text-[12.5px]">
+                  <thead className="bg-chip text-muted">
+                    <tr>{[t.colBuyer, t.colAmount, t.colDue, t.colPhone].map(h => <th key={h} scope="col" className="whitespace-nowrap px-2.5 py-2 font-semibold">{h}</th>)}</tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {p.rows.slice(0, PREVIEW_ROWS).map(r => (
+                      <tr key={r.row}>
+                        <td className="px-2 py-2 font-semibold leading-snug">{r.buyerName}</td>
+                        <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums">{formatINR(r.amount)}</td>
+                        <td className="whitespace-nowrap px-2 py-2">{fullDate(r.dueDate, lang)}</td>
+                        <td className="whitespace-nowrap px-2.5 py-2 text-muted">{r.phone ? formatIndianMobile(r.phone).replace('+91 ', '') : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {p.skipped.length > 0 && (
+              <div className="rounded-xl bg-chip p-3 ring-1 ring-line" data-testid="preview-skipped">
+                <p className="mb-1 flex items-center gap-1.5 text-[13.5px] font-semibold text-ink"><AlertTriangle size={15} />{t.skippedTitle(p.skipped.length)}</p>
+                <ul className="space-y-0.5 text-[13px] text-muted">{p.skipped.map(k => <li key={`s${k.row}`}>{t.rowLabel(k.row)}: {k.reason}</li>)}</ul>
+              </div>
+            )}
+            {p.warnings.length > 0 && (
+              <div className="rounded-xl bg-gold-soft p-3 ring-1 ring-gold/40" data-testid="preview-warnings">
+                <p className="mb-1 text-[13.5px] font-semibold text-gold-ink">{t.warningsTitle(p.warnings.length)}</p>
+                <ul className="space-y-0.5 text-[13px] text-gold-ink">{p.warnings.map((k, i) => <li key={`w${k.row}-${i}`}>{t.rowLabel(k.row)}: {k.reason}</li>)}</ul>
+              </div>
+            )}
+            {!!ses.duplicates && <p className="text-[13px] text-muted">{t.duplicatesNote(ses.duplicates)}</p>}
+            {ses.error && <p role="alert" className="rounded-xl bg-red-soft p-3 text-sm text-red ring-1 ring-red/30">{ses.error}</p>}
+
+            <p className="text-[13px] text-muted">{t.nothingChanges}</p>
+            <div className="grid gap-2">
+              <Btn tone="primary" size="lg" className="w-full" onClick={() => void s.importCommit('add')} data-testid="import-add"><Upload size={18} />{t.addData}</Btn>
+              <Btn size="lg" className="w-full" onClick={() => void s.importCommit('replace')} data-testid="import-replace"><Replace size={18} />{t.replaceData}</Btn>
+              <p className="-mt-1 text-[12.5px] text-muted">{t.replaceHint}</p>
+              <Btn tone="ghost" className="w-full" onClick={() => s.goHome()} data-testid="import-cancel"><X size={18} />{t.cancel}</Btn>
+            </div>
+          </section>
+        );
+      })()}
     </div>
   );
 }

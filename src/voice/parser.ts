@@ -9,7 +9,8 @@ import {
   BY_W, CASH_W, CREDIT_W, CURRENCY_W, DATE_W, DAY_W, EN_CUES, GU_CUES, HI_CUES, MONTH_W, NA, NO, ORDINAL_SUFFIX, W, WEEK_W, YES,
   REL_DAYS, WEEKDAYS, NEXT_W, IN_W, JOIN_W,
 } from './lexicon';
-import { matchBuyer } from './names';
+import { NUMBERS } from './lexicon';
+import { isGenericPart, matchBuyer } from './names';
 import { hasDevanagari, hasGujarati, tokenize, type Lexicon, type Token } from './normalize';
 import { numberRuns, type NumberRun } from './numbers';
 import type { AmountField, Highlight, HighlightRole, Intent, ParseContext, ParseResult, ParsedFields, RecognitionAlternative, Script } from './types';
@@ -53,6 +54,17 @@ function detectIntent(tokens: Token[], has: (l: Lexicon) => boolean, hasDate: bo
   if (has(W.pay) || has(W.payWeak)) return { intent: 'payment', indices: idx(W.pay, W.payWeak) };
   if (has(W.overdue) || (has(W.who) && !has(YES))) return { intent: 'overdue', indices: idx(W.overdue, W.who) };
   return { intent: 'none', indices: [] };
+}
+
+/** Distinctive (non-generic) words of buyer names and aliases, as matching keys. */
+const nameCache = new WeakMap<ParseContext['buyers'], Set<string>>();
+function knownNameParts(buyers: ParseContext['buyers']): Set<string> {
+  let s = nameCache.get(buyers);
+  if (!s) {
+    s = new Set(buyers.flatMap(b => [b.name, ...b.aliases]).flatMap(n => tokenize(n)).filter(t => t.num === undefined && t.k.length >= 3 && !isGenericPart(t.k)).map(t => t.k));
+    nameCache.set(buyers, s);
+  }
+  return s;
 }
 
 /** Amount from a single alternative, used to spot recogniser disagreement ("14,000" vs "40,000"). */
@@ -104,7 +116,9 @@ export function parse(input: { text: string; alternatives?: RecognitionAlternati
   const text = input.text.trim();
   const asrConfidence = input.confidence ?? input.alternatives?.[0]?.confidence ?? 1;
   const tokens = tokenize(text);
-  const runs = numberRuns(tokens);
+  // a word that is exactly part of a known buyer's name is not a number ("Bhavani" is not "bavan" = 52)
+  const nameParts = knownNameParts(ctx.buyers);
+  const runs = numberRuns(tokens.map(t => (t.num === undefined && nameParts.has(t.k) && NUMBERS.get(t, false) === undefined ? { ...t, k: `#${t.k}` } : t)));
   const has = (l: Lexicon) => tokens.some(t => l.has(t));
 
   const rr = classifyRuns(tokens, runs, ctx.expect);

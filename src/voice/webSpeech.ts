@@ -83,7 +83,7 @@ export class WebSpeechOutput implements SpeechOutput {
     return pick(want) ?? (lang === 'gu' ? pick('hi-in') : null) ?? null;
   }
 
-  speak(text: string, lang: Lang, opts: SpeakOptions = {}): Promise<void> {
+  speak(text: string, lang: Lang, _opts: SpeakOptions = {}): Promise<void> {
     if (!this.supported || !text.trim()) return Promise.resolve();
     const synth = window.speechSynthesis;
     const g = ++this.gen;
@@ -94,7 +94,7 @@ export class WebSpeechOutput implements SpeechOutput {
       u.lang = v?.lang ?? TTS_LANG[lang];
       if (v) u.voice = v;
       u.rate = 0.95;
-      u.pitch = opts.voice === 'buyer' ? 0.75 : 1;
+      u.pitch = 1;
       let done = false;
       const finish = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
       // some browsers never fire onend; never block the app on speech

@@ -1,0 +1,11 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # optional; empty when there is no .env file (the app shows "not set")
+        VITE_DEFAULT_UPI_ID: ${VITE_DEFAULT_UPI_ID:-}
+    ports:
+      - "8080:80"
+    restart: unless-stopped

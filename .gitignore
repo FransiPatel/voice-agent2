@@ -2,3 +2,9 @@ node_modules
 dist
 *.tsbuildinfo
 .vercel
+*.log
+.DS_Store
+# environment files (keep only the example)
+.env
+.env.*
+!.env.example

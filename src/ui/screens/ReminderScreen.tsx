@@ -1,12 +1,15 @@
-import { ArrowLeft, Check, MessageCircle, Pencil, Phone, PhoneOff, X } from 'lucide-react';
+import { ArrowLeft, Check, MessageCircle, Pencil, X } from 'lucide-react';
+import { formatIndianMobile } from '../../domain/phone';
 import { useAppState, useStore, useT } from '../useStore';
 import { Btn } from '../components';
 
+/** Draft → Approve / Edit / Cancel → "Send on WhatsApp" (a wa.me link the owner sends from their own WhatsApp). */
 export function ReminderScreen() {
   const s = useStore(); const st = useAppState(); const t = useT();
   const r = st.reminder;
   if (!r) return null;
   const b = st.data.buyers.find(x => x.id === r.buyerId)!;
+  const url = s.reminderUrl();
   return (
     <div className="flex flex-col gap-4 pb-4">
       <div className="sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-paper/95 px-2 py-2 backdrop-blur">
@@ -28,42 +31,23 @@ export function ReminderScreen() {
         <div className="grid grid-cols-3 gap-2">
           <Btn tone="primary" onClick={() => s.reminderApprove()} data-testid="approve"><Check size={18} />{t.approve}</Btn>
           <Btn onClick={() => s.reminderEdit(!r.editing)}><Pencil size={18} />{r.editing ? t.done : t.edit}</Btn>
-          <Btn tone="danger" onClick={() => void s.reminderCancel()}><X size={18} />{t.cancel}</Btn>
+          <Btn tone="danger" onClick={() => void s.reminderCancel()} data-testid="reminder-cancel"><X size={18} />{t.cancel}</Btn>
         </div>
       ) : (
         <div className="space-y-2">
-          <p className="font-semibold text-ink">{r.sentVia ? '✓' : ''} {t.approvedNote}</p>
-          <Btn tone="primary" size="lg" className="w-full !bg-green !text-white hover:opacity-90" onClick={() => void s.reminderWhatsApp()}><MessageCircle size={20} />{t.sendWhatsApp}</Btn>
-          {!b.phone && <p className="text-[13px] text-muted">{t.noPhone}</p>}
-          <Btn size="lg" className="w-full" onClick={() => void s.reminderCall()} data-testid="sim-call"><Phone size={20} />{t.simulatedCall}</Btn>
-          {r.sentVia && <Btn tone="ghost" className="w-full" onClick={() => s.goHome()}>{t.done}</Btn>}
+          <p className="font-semibold text-ink">{r.opened ? `✓ ${t.openedNote}` : t.approvedNote}</p>
+          {url && (
+            <a href={url} target="_blank" rel="noopener" onClick={() => void s.reminderOpened()} data-testid="send-whatsapp"
+              className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-green px-5 text-[17px] font-bold text-white shadow-sm hover:opacity-90 active:scale-[0.99]">
+              <MessageCircle size={20} />{t.sendWhatsApp}
+            </a>
+          )}
+          <p className="text-[13px] text-muted" data-testid="whatsapp-to">{b.phone ? t.sendingTo(formatIndianMobile(b.phone)) : t.noPhone}</p>
+          {r.opened
+            ? <Btn tone="ghost" className="w-full" onClick={() => s.goHome()}>{t.done}</Btn>
+            : <Btn tone="ghost" className="w-full" onClick={() => void s.reminderCancel()}><X size={18} />{t.cancel}</Btn>}
         </div>
       )}
-    </div>
-  );
-}
-
-export function CallScreen() {
-  const st = useAppState(); const t = useT();
-  const c = st.call;
-  if (!c) return null;
-  const b = st.data.buyers.find(x => x.id === c.buyerId)!;
-  const status = c.status === 'dialing' ? t.callDialing : c.status === 'ended' ? t.callEnded : t.callConnected;
-  return (
-    <div className="flex h-full flex-col items-center gap-4 bg-hero px-5 py-6 text-white" data-testid="call-screen">
-      <span className="rounded-md bg-gold px-3 py-1 text-sm font-bold text-black">{t.simulated}</span>
-      <div className="mt-4 grid size-24 place-items-center rounded-full bg-white/10 text-4xl font-bold">{b.name[0]}</div>
-      <h1 className="text-center text-2xl font-semibold">{b.name}</h1>
-      <p className="text-white/70">{status}</p>
-      <div className="w-full flex-1 space-y-3 overflow-y-auto">
-        {c.lines.map((l, i) => (
-          <div key={i} className={`rounded-2xl p-3 text-[15px] leading-6 ${l.who === 'duenote' ? 'bg-white/10' : 'bg-brand/40 ring-1 ring-white/30'}`}>
-            <p className="mb-1 text-[12px] font-semibold text-white/60">{l.who === 'duenote' ? t.callSays : t.callReply}</p>
-            <p className="whitespace-pre-line">{l.text}</p>
-          </div>
-        ))}
-      </div>
-      <div className="grid size-16 place-items-center rounded-full bg-red" aria-hidden><PhoneOff /></div>
     </div>
   );
 }

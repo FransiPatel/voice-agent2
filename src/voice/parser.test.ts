@@ -78,7 +78,7 @@ describe('spec utterances', () => {
     expect(r.intent).toBe('reminder');
     expect(r.fields.buyer).toEqual({ status: 'one', buyerId: 'krishna' });
   });
-  it('step 4: buyer reply on the call is a promise for Friday 27 Nov', () => {
+  it('step 5: the buyer reply is a promise for Friday 27 Nov', () => {
     const r = p('Friday tak payment kar denge.');
     expect(r.intent).toBe('promise');
     expect(r.fields.promiseDate).toBe('2026-11-27');

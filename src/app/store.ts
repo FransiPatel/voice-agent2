@@ -3,13 +3,16 @@
  * Repository and speaks through SpeechOutput. UI components only read state and call these methods.
  */
 import { buildDisputeFile } from '../domain/dispute';
+import { normaliseIndianMobile } from '../domain/phone';
 import { isDisputeReady, pendingByUrgency, summarize, usualBillAmount, brokenPromiseCount, buyerBalance } from '../domain/rules';
-import type { AppData, ISODate, Lang } from '../domain/types';
+import type { AppData, Business, ISODate, Lang } from '../domain/types';
 import type { Repository } from '../data/repository';
+import { migrate } from '../data/migrate';
 import { seedData } from '../data/seed';
-import { BOOKS_ADAPTERS, detectAdapter } from '../integrations/books/adapters';
-import type { BooksAdapterId, ColumnMapping, ExportFile, ImportResult, SourceFile } from '../integrations/books/types';
-import { SimulatedCallChannel, WhatsAppLinkChannel, type CallEvent } from '../integrations/reminders/channels';
+import { BOOKS_ADAPTERS } from '../integrations/books/adapters';
+import type { BooksAdapterId, ExportFile } from '../integrations/books/types';
+import { parseImportFile, type ParsedImport } from '../integrations/books/fileImport';
+import { whatsappUrl } from '../integrations/reminders/channels';
 import { parse } from '../voice/parser';
 import { RECOGNITION_LANG } from '../voice/webSpeech';
 import type { Highlight, ParseResult, RecognitionAlternative, Script, SpeechInput, SpeechOutput } from '../voice/types';
@@ -21,7 +24,7 @@ import { langOf, localeFor, reminderDraft, renderReply, REPLY_PACKS, type Render
 import { greetingReply } from './greeting';
 import { strings } from './i18n';
 
-export type Screen = 'home' | 'buyer' | 'import' | 'reminder' | 'call';
+export type Screen = 'home' | 'buyer' | 'import' | 'reminder';
 export type Via = 'voice' | 'typed' | 'tap' | 'demo' | 'system';
 
 export interface Transcript {
@@ -34,19 +37,15 @@ export interface Transcript {
 }
 
 export interface ImportSession {
-  step: 'source' | 'preview' | 'mapping';
-  adapter?: BooksAdapterId;
-  file?: SourceFile;
-  result?: ImportResult;
-  rows?: cmd.PreviewRow[];
-  headers?: string[];
-  sampleRows?: string[][];
-  mapping?: Partial<ColumnMapping>;
+  step: 'source' | 'preview';
+  parsed?: ParsedImport;
+  /** rows "Add to current data" would skip because the bill number is already in DueNote */
+  duplicates?: number;
   error?: string;
 }
 
-export interface ReminderSession { buyerId: string; lang: Lang; text: string; editing: boolean; approved: boolean; sentVia?: 'whatsapp' | 'call' }
-export interface CallSession { buyerId: string; status: CallEvent['type']; lines: { who: 'duenote' | 'buyer'; text: string }[] }
+/** Reminder being prepared. `opened` = WhatsApp was opened with the message (sending is up to the owner). */
+export interface ReminderSession { buyerId: string; lang: Lang; text: string; editing: boolean; approved: boolean; opened?: boolean }
 
 export interface State {
   ready: boolean;
@@ -62,7 +61,6 @@ export interface State {
   buyerId?: string;
   importSession?: ImportSession;
   reminder?: ReminderSession;
-  call?: CallSession;
   disputeBuyerId?: string;
   highlight: string[];
   undo: { entryId: number; label: string } | null;
@@ -83,7 +81,7 @@ export interface Deps {
   defaultLang?: Lang;
 }
 
-const UNDOABLE: ActionKey[] = ['sale', 'payment', 'promise', 'reminder', 'import', 'day', 'buyerLang'];
+const UNDOABLE: ActionKey[] = ['sale', 'payment', 'promise', 'reminder', 'import', 'day', 'buyerLang', 'buyerPhone'];
 const uiLocale = (l: Lang): ReplyLocale => (l === 'en' ? 'en' : l);
 
 export class Store {
@@ -111,8 +109,8 @@ export class Store {
 
   async init() {
     const saved = await this.deps.repo.load();
-    const data = saved ?? seedData(this.deps.defaultLang);
-    if (!saved) await this.deps.repo.save(data);
+    const data = saved ? migrate(saved) : seedData(this.deps.defaultLang);
+    await this.deps.repo.save(data);
     const dialog = initialDialog(uiLocale(data.settings.uiLang));
     this.set({ ready: true, data, dialog, reply: greetingReply(data, dialog.locale) });
   }
@@ -191,12 +189,12 @@ export class Store {
   }
 
   /** Run one input through the dialogue engine, execute effects, then speak the replies. */
-  async dispatch(input: DialogInput, via: Via = 'tap'): Promise<void> {
+  async dispatch(input: DialogInput, via: Via = 'tap', before: ReplyFn[] = []): Promise<void> {
     const step = handle(this.state.dialog, input, this.world());
     this.set({ dialog: step.state });
     const extra: ReplyFn[] = [];
     for (const e of step.effects) extra.push(...await this.run(e, via));
-    await this.say([...step.replies, ...extra], step.state.locale);
+    await this.say([...before, ...step.replies, ...extra], step.state.locale);
   }
 
   private async run(e: Effect, via: Via): Promise<ReplyFn[]> {
@@ -227,8 +225,8 @@ export class Store {
 
   submitText(text: string) { if (text.trim()) void this.utter(text.trim(), 'typed', undefined, 1); }
 
-  /** Shows the words appearing as if spoken, then handles them as voice (guided demo and noise lab). */
-  async simulateSpeech(text: string, opts: { alternatives?: RecognitionAlternative[]; confidence?: number } = {}) {
+  /** Guided demo: shows the words appearing as if spoken, then handles them exactly like recognised speech. */
+  async demoSay(text: string, opts: { alternatives?: RecognitionAlternative[]; confidence?: number } = {}) {
     this.deps.speechOut.cancel();
     if (!text) { this.set({ interim: '…' }); await this.deps.wait(700); this.set({ interim: null }); await this.dispatch({ type: 'silence' }, 'demo'); return; }
     const words = text.split(/\s+/);
@@ -254,12 +252,40 @@ export class Store {
     });
   }
 
+  /**
+   * Speech → text into a field (used by "Buyer replied"), without running it as a command.
+   * Returns false when the microphone is not available (the owner types instead).
+   */
+  dictate(onText: (text: string) => void): boolean {
+    const { speechIn, speechOut } = this.deps;
+    if (this.state.listening) { speechIn.stop(); return true; }
+    if (!speechIn.supported) { this.showToast(strings(this.data.settings.uiLang).micBlocked); return false; }
+    speechOut.cancel();
+    this.set({ listening: true, interim: '' });
+    speechIn.start(RECOGNITION_LANG, {
+      onInterim: t => this.set({ interim: t }),
+      onResult: r => { this.set({ listening: false, interim: null }); onText(r.alternatives[0].text); },
+      onError: k => { if (k === 'not-allowed' || k === 'unsupported') this.showToast(strings(this.data.settings.uiLang).micBlocked); },
+      onEnd: () => this.set({ listening: false, interim: null }),
+    });
+    return true;
+  }
+
   setTyping(on: boolean) { this.set({ typing: on }); }
 
   confirm() { return this.dispatch({ type: 'confirm' }); }
   cancel() { return this.dispatch({ type: 'cancel' }); }
   pickBuyer(id: string) { return this.dispatch({ type: 'pickBuyer', buyerId: id }); }
-  answerNewBuyer(accept: boolean) { return this.dispatch({ type: 'newBuyer', accept }); }
+  /** `phone` is optional; an invalid number is refused (returns false) so the form can show an error. */
+  answerNewBuyer(accept: boolean, phone?: string): Promise<boolean> {
+    let normalised: string | undefined;
+    if (accept && phone && phone.trim()) {
+      const n = normaliseIndianMobile(phone);
+      if (!n) return Promise.resolve(false);
+      normalised = n;
+    }
+    return this.dispatch({ type: 'newBuyer', accept, phone: normalised }).then(() => true);
+  }
   pickAmount(n: number) { return this.dispatch({ type: 'pickAmount', amount: n }); }
   pickDays(n: number) { return this.dispatch({ type: 'pickDays', days: n }); }
   pickDate(d: ISODate) { return this.dispatch({ type: 'pickDate', date: d }); }
@@ -268,6 +294,20 @@ export class Store {
     return this.dispatch({ type: 'start', kind, buyerId });
   }
   askPending() { return this.dispatch({ type: 'askPending' }); }
+
+  /**
+   * "Buyer replied": what the buyer said ("Friday tak payment kar denge") goes through the promise intent:
+   * the date is read from it and the usual confirm sheet asks before anything is saved.
+   */
+  async buyerReplied(buyerId: string, text: string, via: Via = 'typed') {
+    const b = this.data.buyers.find(x => x.id === buyerId);
+    const reply = text.trim();
+    if (!b || !reply) return;
+    this.deps.speechOut.cancel();
+    const p = parse({ text: reply }, { buyers: this.data.buyers, today: this.data.today, expect: 'date', fallbackLang: b.preferredLang });
+    this.set({ transcript: { text: p.text, highlights: p.highlights, language: p.language, script: p.script, confidence: p.confidence, guessed: p.languageGuessed }, interim: null });
+    await this.dispatch({ type: 'buyerReply', buyerId, parse: p }, via, [pk => pk.replyHeard(b.name, reply)]);
+  }
 
   /* ---------------- undo ---------------- */
 
@@ -288,7 +328,7 @@ export class Store {
   /* ---------------- screens ---------------- */
 
   openBuyer(id: string) { this.set({ screen: 'buyer', buyerId: id }); }
-  goHome() { this.set({ screen: 'home', buyerId: undefined, importSession: undefined, reminder: undefined, call: undefined }); }
+  goHome() { this.set({ screen: 'home', buyerId: undefined, importSession: undefined, reminder: undefined }); }
   closeDispute() { this.set({ disputeBuyerId: undefined }); }
   openDispute(id: string) { this.set({ disputeBuyerId: id }); }
   disputeFile(id: string) { return buildDisputeFile(this.data, id); }
@@ -308,44 +348,49 @@ export class Store {
   }
   setBuyerLang(id: string, lang: Lang) { this.commitData('buyerLang', 'tap', cmd.setBuyerLang(this.data, id, lang), this.data.buyers.find(b => b.id === id)?.name); }
 
-  /* ---------------- import ---------------- */
+  /** Saves a buyer's mobile. Blank clears it. Returns false (and changes nothing) if it is not a valid Indian mobile. */
+  setBuyerPhone(id: string, raw: string): boolean {
+    const b = this.data.buyers.find(x => x.id === id);
+    if (!b) return false;
+    const blank = !raw.trim();
+    const phone = blank ? undefined : normaliseIndianMobile(raw);
+    if (!blank && !phone) return false;
+    if ((phone ?? undefined) === b.phone) return true;
+    this.commitData('buyerPhone', 'tap', cmd.setBuyerPhone(this.data, id, phone ?? undefined), b.name);
+    return true;
+  }
+
+  /** Owner name, business name and UPI ID from Settings (used in reminders and the evidence file). */
+  setBusiness(patch: Partial<Pick<Business, 'owner' | 'name' | 'upiId'>>) {
+    const clean = Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, (v ?? '').trim()]));
+    const data = cmd.setBusiness(this.data, clean);
+    this.set({ data }); void this.deps.repo.save(data);
+  }
+
+  /* ---------------- import (CSV / Excel, read in the browser) ---------------- */
 
   openImport() { this.set({ screen: 'import', importSession: { step: 'source' } }); }
 
-  importFile(adapterId: BooksAdapterId, file: SourceFile) {
-    // a known export picked under "Other CSV" is recognised automatically
-    const id = adapterId === 'csv' ? (detectAdapter(file.text) ?? 'csv') : adapterId;
-    const out = BOOKS_ADAPTERS[id].importBills(file);
-    if (out.ok) this.set({ importSession: { step: 'preview', adapter: id, file, result: out.result, rows: cmd.previewImport(this.data, out.result) } });
-    else if (out.reason === 'needs-mapping') this.set({ importSession: { step: 'mapping', adapter: id, file, headers: out.headers, sampleRows: out.sampleRows, mapping: out.guess } });
-    else this.set({ importSession: { step: 'source', adapter: id, error: out.message } });
+  /** Reads the chosen file and shows the preview. Nothing changes until importCommit(). */
+  async importFile(file: { name: string; data: ArrayBuffer | Uint8Array | string }) {
+    const out = await parseImportFile(file.data, file.name, this.data.today);
+    if (!out.ok) { this.set({ screen: 'import', importSession: { step: 'source', error: out.error } }); return; }
+    this.set({ screen: 'import', importSession: { step: 'preview', parsed: out.result, duplicates: cmd.countDuplicates(this.data, out.result) } });
   }
 
-  setMapping(field: keyof ColumnMapping, header: string) {
-    const s = this.state.importSession; if (!s) return;
-    this.set({ importSession: { ...s, mapping: { ...s.mapping, [field]: header || undefined } } });
-  }
+  importError(message: string) { this.set({ screen: 'import', importSession: { step: 'source', error: message } }); }
 
-  applyMapping() {
+  async importCommit(mode: cmd.ImportMode, via: Via = 'tap') {
     const s = this.state.importSession;
-    if (!s?.file || !s.adapter || !s.mapping?.buyerName || !s.mapping.amount) return;
-    const adapter = s.adapter === 'csv' ? BOOKS_ADAPTERS.csv : BOOKS_ADAPTERS[s.adapter];
-    const out = adapter.importBills(s.file, { mapping: s.mapping as ColumnMapping });
-    if (out.ok) this.set({ importSession: { ...s, step: 'preview', result: out.result, rows: cmd.previewImport(this.data, out.result) } });
-    else this.set({ importSession: { ...s, error: out.reason === 'needs-mapping' ? 'Mapping incomplete' : out.message } });
-  }
-
-  async importCommit(via: Via = 'tap') {
-    const s = this.state.importSession;
-    if (!s?.result || !s.rows) return;
-    const before = new Set(this.data.buyers.map(b => b.id));
-    const { data, added } = cmd.commitImport(this.data, s.result, s.rows);
-    const label = BOOKS_ADAPTERS[s.result.adapter].label;
-    if (added) this.commitData('import', via, data, label);
-    this.set({ screen: 'home', importSession: undefined, transcript: null });
-    const touched = (added ? data.bills.slice(-added).map(b => b.buyerId) : []).concat(data.buyers.filter(b => !before.has(b.id)).map(b => b.id));
-    this.highlight([...new Set(touched)]);
-    await this.say([(p, f) => p.imported(f, added, label)]);
+    if (!s?.parsed) return;
+    const out = cmd.applyImport(this.data, s.parsed, mode, this.data.settings.uiLang);
+    if (!out.bills) { this.set({ importSession: { ...s, error: 'Every bill in this file is already in DueNote — nothing to add.' } }); return; }
+    this.commitData('import', via, out.data, `${s.parsed.fileName} (${mode === 'replace' ? 'replaced data' : 'added'})`);
+    this.set({ screen: 'home', buyerId: undefined, importSession: undefined, reminder: undefined, transcript: null, dialog: { ...this.state.dialog, flow: null } });
+    this.highlight(out.buyerIds);
+    const msg: ReplyFn = (p, f) => p.imported(f, out.buyers, out.total);
+    this.showToast(renderReply([msg], uiLocale(this.data.settings.uiLang)).display);
+    await this.say([msg], uiLocale(this.data.settings.uiLang));
   }
 
   /* ---------------- export ---------------- */
@@ -359,54 +404,56 @@ export class Store {
   }
   async exportPayments(adapterId: BooksAdapterId = 'tally') { await this.say(this.exportPaymentsReplies(adapterId)); }
 
-  /* ---------------- reminders ---------------- */
+  /* ---------------- reminders (WhatsApp) ---------------- */
 
   openReminder(buyerId: string) {
     const b = this.data.buyers.find(x => x.id === buyerId)!;
     const facts = cmd.reminderFacts(this.data, buyerId);
     if (!facts.oldest) return;
-    const text = reminderDraft({ buyerName: b.name, lang: b.preferredLang, total: facts.total, billNo: facts.oldest.billNo, billDate: facts.oldest.date, dueDate: facts.oldest.dueDate, today: this.data.today, business: this.data.business });
+    const text = reminderDraft({
+      buyerName: b.name, lang: b.preferredLang, total: facts.total, billNo: facts.oldest.billNo, billDate: facts.oldest.date, dueDate: facts.oldest.dueDate,
+      today: this.data.today, business: this.data.business, promisedDate: facts.promise?.promisedDate,
+    });
     this.set({ screen: 'reminder', reminder: { buyerId, lang: b.preferredLang, text, editing: false, approved: false } });
   }
   reminderEdit(on: boolean) { const r = this.state.reminder; if (r) this.set({ reminder: { ...r, editing: on, approved: false } }); }
   reminderText(text: string) { const r = this.state.reminder; if (r) this.set({ reminder: { ...r, text } }); }
   reminderApprove() { const r = this.state.reminder; if (r && r.text.trim()) this.set({ reminder: { ...r, editing: false, approved: true } }); }
-  async reminderCancel() { this.set({ screen: 'home', reminder: undefined }); await this.say([p => p.reminderCancelled]); }
 
-  async reminderWhatsApp() {
-    const r = this.state.reminder; if (!r?.approved) return;
+  /** Cancel logs the reminder as "Cancelled" so the record shows it was drafted but not sent. */
+  async reminderCancel(via: Via = 'tap') {
+    const r = this.state.reminder;
+    if (r && !r.opened) this.commitData('reminder', via, cmd.addReminder(this.data, { buyerId: r.buyerId, lang: r.lang, channel: 'whatsapp', status: 'cancelled', text: r.text }), this.data.buyers.find(b => b.id === r.buyerId)?.name);
+    this.set({ screen: 'home', reminder: undefined });
+    await this.say([p => p.reminderCancelled]);
+  }
+
+  /** wa.me link for the approved reminder (buyer's number if valid, otherwise WhatsApp asks for the contact). */
+  reminderUrl(): string | null {
+    const r = this.state.reminder;
+    if (!r?.approved) return null;
+    return whatsappUrl({ phone: this.data.buyers.find(b => b.id === r.buyerId)?.phone, text: r.text });
+  }
+
+  /**
+   * The owner tapped "Send on WhatsApp" (the link itself opens WhatsApp). Logged once per reminder as
+   * "Opened in WhatsApp" — DueNote cannot see whether the owner then pressed Send, so it never claims delivery.
+   */
+  async reminderOpened(via: Via = 'tap') {
+    const r = this.state.reminder;
+    if (!r?.approved || r.opened) return;
     const b = this.data.buyers.find(x => x.id === r.buyerId)!;
-    const res = await new WhatsAppLinkChannel(this.deps.openUrl).send({ buyerName: b.name, phone: b.phone, text: r.text, lang: r.lang });
-    if (res.status !== 'opened') return;
-    this.commitData('reminder', 'tap', cmd.addReminder(this.data, { buyerId: b.id, lang: r.lang, channel: 'whatsapp', text: r.text, simulated: false }), b.name);
-    this.set({ reminder: { ...r, sentVia: 'whatsapp' } });
+    this.commitData('reminder', via, cmd.addReminder(this.data, { buyerId: b.id, lang: r.lang, channel: 'whatsapp', status: 'opened', text: r.text }), b.name);
+    this.set({ reminder: { ...r, opened: true } });
     await this.say([p => p.whatsappOpened(b.name)]);
   }
 
-  /** Plays the reminder on a simulated call; the buyer's reply becomes a promise to confirm. */
-  async reminderCall() {
-    const r = this.state.reminder; if (!r?.approved) return;
-    const b = this.data.buyers.find(x => x.id === r.buyerId)!;
-    this.set({ screen: 'call', call: { buyerId: b.id, status: 'dialing', lines: [] } });
-    const muted = () => this.data.settings.muted;
-    const out: SpeechOutput = { supported: this.deps.speechOut.supported, cancel: () => this.deps.speechOut.cancel(), speak: (t, l, o) => (muted() ? this.deps.wait(1200) : this.deps.speechOut.speak(t, l, o)) };
-    const channel = new SimulatedCallChannel(out, this.deps.wait);
-    const res = await channel.send({ buyerName: b.name, phone: b.phone, text: r.text, lang: r.lang }, e => {
-      const c = this.state.call!;
-      const lines = e.type === 'speaking' ? [...c.lines, { who: 'duenote' as const, text: e.text }] : e.type === 'reply' ? [...c.lines, { who: 'buyer' as const, text: e.text }] : c.lines;
-      this.set({ call: { ...c, status: e.type, lines } });
-    });
-    this.commitData('reminder', 'tap', cmd.addReminder(this.data, { buyerId: b.id, lang: r.lang, channel: 'call', text: r.text, reply: res.reply, simulated: true }), b.name);
-    await this.deps.wait(900);
-    this.set({ screen: 'home', reminder: undefined, call: undefined });
-    if (res.reply) {
-      const p = parse({ text: res.reply }, { buyers: this.data.buyers, today: this.data.today, expect: 'date', fallbackLang: r.lang });
-      this.set({ transcript: { text: res.reply, highlights: p.highlights, language: p.language, script: p.script, confidence: p.confidence, guessed: p.languageGuessed } });
-      const heard: ReplyFn = pk => pk.callHeard(b.name, res.reply!);
-      const step = handle(this.state.dialog, { type: 'callReply', buyerId: b.id, parse: p }, this.world());
-      this.set({ dialog: step.state });
-      await this.say([heard, ...step.replies], step.state.locale);
-    }
+  /** Opens WhatsApp from code (no link tap available), then logs it. */
+  async reminderWhatsApp(via: Via = 'tap') {
+    const url = this.reminderUrl();
+    if (!url) return;
+    this.deps.openUrl(url);
+    await this.reminderOpened(via);
   }
 
   /* ---------------- clock ---------------- */
@@ -432,12 +479,13 @@ export class Store {
     await this.deps.repo.clear();
     const data = seedData();
     data.settings = { ...this.data.settings };
+    data.business = { ...this.data.business };
     await this.deps.repo.save(data);
     this.history = [];
     const dialog = initialDialog(uiLocale(data.settings.uiLang));
     this.set({
       data, dialog, reply: greetingReply(data, dialog.locale), transcript: null, interim: null, screen: 'home', buyerId: undefined, importSession: undefined,
-      reminder: undefined, call: undefined, disputeBuyerId: undefined, highlight: [], undo: null,
+      reminder: undefined, disputeBuyerId: undefined, highlight: [], undo: null,
       changes: [{ id: ++this.entrySeq, action: 'reset', via: 'tap', date: data.today, records: [] }],
     });
   }
@@ -463,11 +511,14 @@ export class Store {
   private async demoRunOne() {
     const d = this.state.demo;
     if (d.step >= DEMO_STEPS.length) { this.set({ demo: { ...d, running: false } }); return; }
+    const current = DEMO_STEPS[d.step];
     this.set({ demo: { ...d, busy: true } });
-    try { await DEMO_STEPS[d.step].run(this, this.deps.wait); } catch (e) { console.error(e); }
+    try { await current.run(this, this.deps.wait); } catch (e) { console.error(e); }
     const nd = this.state.demo;
     const step = nd.step + 1;
-    this.set({ demo: { ...nd, busy: false, step, running: step < DEMO_STEPS.length ? nd.running : true, paused: step >= DEMO_STEPS.length ? true : nd.paused } });
+    // some steps wait for the presenter (e.g. to tap "Send on WhatsApp" themselves)
+    const paused = step >= DEMO_STEPS.length || !!current.waitForPresenter || nd.paused;
+    this.set({ demo: { ...nd, busy: false, step, running: step < DEMO_STEPS.length ? nd.running : true, paused } });
   }
   private async demoLoop() {
     if (this.demoLooping) return;

@@ -75,9 +75,9 @@ export interface ReplyPack {
   undoNone: string;
   exported(f: Fmt, n: number, software: string): string;
   exportNone: string;
-  imported(f: Fmt, n: number, software: string): string;
+  imported(f: Fmt, buyers: number, total: number): string;
   whatsappOpened(buyer: string): string;
-  callHeard(buyer: string, reply: string): string;
+  replyHeard(buyer: string, reply: string): string;
   reminderCancelled: string;
   dayAdvanced(f: Fmt, d: ISODate): string;
 }
@@ -118,9 +118,9 @@ const HI_LATN: ReplyPack = {
   undoNone: 'Wapas lene ko kuch nahi hai.',
   exported: (_f, n, s) => `${n} payment ${s} ke liye export ho gaye.`,
   exportNone: 'Abhi maine koi payment record nahi kiya.',
-  imported: (_f, n, s) => `${s} se ${n} bill jud gaye.`,
+  imported: (f, n, t) => `${n} buyers import ho gaye, ${f.amt(t)} baaki.`,
   whatsappOpened: b => `WhatsApp khul gaya. ${b} ko Send dabaiye.`,
-  callHeard: (b, r) => `${b} ne kaha: “${r}”`,
+  replyHeard: (b, r) => `${b} ne kaha: “${r}”`,
   reminderCancelled: 'Reminder cancel kar diya.',
   dayAdvanced: (f, d) => `Aaj ${f.day(d)} hai.`,
 };
@@ -159,9 +159,9 @@ const HI_DEVA: ReplyPack = {
   undoNone: 'वापस लेने को कुछ नहीं है।',
   exported: (_f, n, s) => `${n} पेमेंट ${s} के लिए एक्सपोर्ट हो गए।`,
   exportNone: 'अभी मैंने कोई पेमेंट दर्ज नहीं किया।',
-  imported: (_f, n, s) => `${s} से ${n} बिल जुड़ गए।`,
+  imported: (f, n, t) => `${n} खरीदार इम्पोर्ट हुए, ${f.amt(t)} बाकी।`,
   whatsappOpened: b => `व्हाट्सऐप खुल गया। ${b} को सेंड दबाइए।`,
-  callHeard: (b, r) => `${b} ने कहा: “${r}”`,
+  replyHeard: (b, r) => `${b} ने कहा: “${r}”`,
   reminderCancelled: 'रिमाइंडर रद्द कर दिया।',
   dayAdvanced: (f, d) => `आज ${f.day(d)} है।`,
 };
@@ -200,9 +200,9 @@ const GU_LATN: ReplyPack = {
   undoNone: 'Paachu levanu kai nathi.',
   exported: (_f, n, s) => `${n} payment ${s} mate export thaya.`,
   exportNone: 'Haji me koi payment nondhyu nathi.',
-  imported: (_f, n, s) => `${s} mathi ${n} bill umeraya.`,
+  imported: (f, n, t) => `${n} buyer import thaya, ${f.amt(t)} baki.`,
   whatsappOpened: b => `WhatsApp khulyu. ${b} ne Send dabavo.`,
-  callHeard: (b, r) => `${b} e kahyu: “${r}”`,
+  replyHeard: (b, r) => `${b} e kahyu: “${r}”`,
   reminderCancelled: 'Reminder rad karyu.',
   dayAdvanced: (f, d) => `Aaje ${f.day(d)} che.`,
 };
@@ -241,9 +241,9 @@ const GU_SCRIPT: ReplyPack = {
   undoNone: 'પાછું લેવાનું કંઈ નથી.',
   exported: (_f, n, s) => `${n} પેમેન્ટ ${s} માટે એક્સપોર્ટ થયા.`,
   exportNone: 'હજી મેં કોઈ પેમેન્ટ નોંધ્યું નથી.',
-  imported: (_f, n, s) => `${s}માંથી ${n} બિલ ઉમેરાયા.`,
+  imported: (f, n, t) => `${n} ખરીદાર ઇમ્પોર્ટ થયા, ${f.amt(t)} બાકી.`,
   whatsappOpened: b => `વૉટ્સએપ ખૂલ્યું. ${b}ને સેન્ડ દબાવો.`,
-  callHeard: (b, r) => `${b}એ કહ્યું: “${r}”`,
+  replyHeard: (b, r) => `${b}એ કહ્યું: “${r}”`,
   reminderCancelled: 'રિમાઇન્ડર રદ કર્યું.',
   dayAdvanced: (f, d) => `આજે ${f.day(d)} છે.`,
 };
@@ -282,9 +282,9 @@ const EN: ReplyPack = {
   undoNone: 'There is nothing to undo.',
   exported: (_f, n, s) => `${n} payment${n === 1 ? '' : 's'} exported for ${s}.`,
   exportNone: 'I have not recorded any payments yet.',
-  imported: (_f, n, s) => `${n} bill${n === 1 ? '' : 's'} added from ${s}.`,
+  imported: (f, n, t) => `Imported ${n} buyer${n === 1 ? '' : 's'}, ${f.amt(t)} due.`,
   whatsappOpened: b => `WhatsApp is open. Press Send to ${b}.`,
-  callHeard: (b, r) => `${b} said: “${r}”`,
+  replyHeard: (b, r) => `${b} said: “${r}”`,
   reminderCancelled: 'Reminder cancelled.',
   dayAdvanced: (f, d) => `Today is ${f.day(d)}.`,
 };
@@ -313,19 +313,41 @@ export interface DraftInput {
   dueDate: ISODate;
   today: ISODate;
   business: Business;
+  /** the buyer's latest promise that is not yet kept, if any */
+  promisedDate?: ISODate;
 }
 
-/** Polite reminder with amount, bill number and bill date. */
+/**
+ * Polite reminder in the buyer's language: buyer name, pending amount, oldest bill, the promised date if there is one,
+ * the owner's UPI ID if set, and the owner's name and business. No threats.
+ */
 export function reminderDraft(d: DraftInput): string {
   const amt = formatINR(d.total), bd = fullDate(d.billDate, d.lang), due = fullDate(d.dueDate, d.lang);
-  const owner = d.business.owner.split(' ')[0];
+  const sign = [d.business.owner.trim(), d.business.name.trim()].filter(Boolean).join(', ');
+  const upi = d.business.upiId?.trim();
   const late = d.dueDate < d.today;
+  const pd = d.promisedDate ? fullDate(d.promisedDate, d.lang) : null;
+  const promiseLate = !!d.promisedDate && d.promisedDate < d.today;
+  const lines: string[] = [];
   switch (d.lang) {
     case 'hi':
-      return `नमस्ते ${d.buyerName} जी,\nआपके ${amt} बकाया हैं — बिल ${d.billNo}, दिनांक ${bd}, ${late ? `जो ${due} को ड्यू था` : `ड्यू ${due}`}।\nकृपया जल्द भुगतान कर दीजिए। धन्यवाद।\n— ${owner}, ${d.business.name}`;
+      lines.push(`नमस्ते ${d.buyerName} जी,`, `आपके ${amt} बकाया हैं — बिल ${d.billNo}, दिनांक ${bd}, ${late ? `जो ${due} को ड्यू था` : `ड्यू ${due}`}।`);
+      if (pd) lines.push(`आपने ${pd} तक भुगतान करने को कहा ${promiseLate ? 'था' : 'है'}।`);
+      if (upi) lines.push(`UPI से भेज सकते हैं: ${upi}`);
+      lines.push('कृपया जल्द भुगतान कर दीजिए। धन्यवाद।');
+      break;
     case 'gu':
-      return `નમસ્તે ${d.buyerName},\nતમારા ${amt} બાકી છે — બિલ ${d.billNo}, તારીખ ${bd}, ${late ? `જે ${due}એ ડ્યૂ હતું` : `ડ્યૂ ${due}`}.\nકૃપા કરીને વહેલી તકે ચુકવણી કરશો. આભાર.\n— ${owner}, ${d.business.name}`;
+      lines.push(`નમસ્તે ${d.buyerName},`, `તમારા ${amt} બાકી છે — બિલ ${d.billNo}, તારીખ ${bd}, ${late ? `જે ${due}એ ડ્યૂ હતું` : `ડ્યૂ ${due}`}.`);
+      if (pd) lines.push(`તમે ${pd} સુધીમાં ચુકવણી કરવાનું કહ્યું ${promiseLate ? 'હતું' : 'છે'}.`);
+      if (upi) lines.push(`UPI થી મોકલી શકો: ${upi}`);
+      lines.push('કૃપા કરીને વહેલી તકે ચુકવણી કરશો. આભાર.');
+      break;
     default:
-      return `Hello ${d.buyerName},\n${amt} is pending against bill ${d.billNo} dated ${bd}${late ? `, which was due on ${due}` : `, due on ${due}`}.\nKindly arrange the payment at the earliest. Thank you.\n— ${owner}, ${d.business.name}`;
+      lines.push(`Hello ${d.buyerName},`, `${amt} is pending against bill ${d.billNo} dated ${bd}${late ? `, which was due on ${due}` : `, due on ${due}`}.`);
+      if (pd) lines.push(promiseLate ? `You had mentioned you would pay by ${pd}.` : `As discussed, the payment is planned for ${pd}.`);
+      if (upi) lines.push(`You can pay by UPI to: ${upi}`);
+      lines.push('Kindly arrange the payment at the earliest. Thank you.');
   }
+  if (sign) lines.push(`— ${sign}`);
+  return lines.join('\n');
 }

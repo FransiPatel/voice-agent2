@@ -25,13 +25,15 @@ export interface Flow {
   candidates?: string[];
   newBuyerName?: string;
   newBuyerAccepted?: boolean;
+  /** optional mobile entered when adding a new buyer (normalised, 91XXXXXXXXXX) */
+  newBuyerPhone?: string;
   amount?: number;
   amountChoices?: number[];
   creditDays?: number;
   saleDate?: ISODate;
   promiseDate?: ISODate;
   quote?: string;
-  via: 'voice' | 'call' | 'manual';
+  via: 'voice' | 'reply' | 'manual';
   bigConfirmed?: boolean;
   /** started by a tap: show keypad / buttons straight away */
   tapped?: boolean;
@@ -52,17 +54,18 @@ export type DialogInput =
   | { type: 'confirm' }
   | { type: 'cancel' }
   | { type: 'pickBuyer'; buyerId: string }
-  | { type: 'newBuyer'; accept: boolean }
+  | { type: 'newBuyer'; accept: boolean; phone?: string }
   | { type: 'pickAmount'; amount: number }
   | { type: 'pickDays'; days: number }
   | { type: 'pickDate'; date: ISODate }
   | { type: 'start'; kind: FlowKind; buyerId?: string }
   | { type: 'askPending' }
-  | { type: 'callReply'; buyerId: string; parse: ParseResult }
+  /** "Buyer replied": the owner speaks or types what the buyer said; it becomes a promise to confirm */
+  | { type: 'buyerReply'; buyerId: string; parse: ParseResult }
   | { type: 'offerDispute'; buyerId: string };
 
 export type Effect =
-  | { type: 'saveSale'; buyerId?: string; newBuyerName?: string; amount: number; creditDays: number; saleDate: ISODate }
+  | { type: 'saveSale'; buyerId?: string; newBuyerName?: string; newBuyerPhone?: string; amount: number; creditDays: number; saleDate: ISODate }
   | { type: 'savePayment'; buyerId: string; amount: number }
   | { type: 'savePromise'; buyerId: string; promiseDate: ISODate; quote: string; via: Flow['via'] }
   | { type: 'openReminder'; buyerId: string }
@@ -129,7 +132,7 @@ export function handle(state: DialogState, input: DialogInput, w: World): Step {
     case 'pickBuyer': if (st.flow) { st.flow.buyerId = input.buyerId; st.flow.candidates = undefined; st.flow.newBuyerName = undefined; ctx.reset(); return ctx.advance(); } return out;
     case 'newBuyer':
       if (!st.flow) return out;
-      if (input.accept) { st.flow.newBuyerAccepted = true; ctx.reset(); return ctx.advance(); }
+      if (input.accept) { st.flow.newBuyerAccepted = true; if (input.phone) st.flow.newBuyerPhone = input.phone; ctx.reset(); return ctx.advance(); }
       st.flow.newBuyerName = undefined; st.flow.stage = 'need_buyer'; out.replies.push(p => p.askBuyer); return out;
     case 'pickAmount':
       if (!st.flow) return out;
@@ -140,9 +143,9 @@ export function handle(state: DialogState, input: DialogInput, w: World): Step {
       st.flow = { kind: input.kind, stage: 'need_buyer', buyerId: input.buyerId, via: 'manual', tapped: true };
       ctx.reset(); return ctx.advance();
     case 'askPending': st.flow = null; return ctx.pending();
-    case 'callReply': {
+    case 'buyerReply': {
       const p = input.parse;
-      st.flow = { kind: 'promise', stage: 'need_date', buyerId: input.buyerId, via: 'call', quote: p.text, promiseDate: p.fields.promiseDate };
+      st.flow = { kind: 'promise', stage: 'need_date', buyerId: input.buyerId, via: 'reply', quote: p.text, promiseDate: p.fields.promiseDate };
       ctx.reset(); return ctx.advance();
     }
     case 'offerDispute':
@@ -377,7 +380,7 @@ class Ctx {
     this.st.flow = null; this.reset();
     if (f.kind === 'sale') {
       const sd = f.saleDate ?? w.today, due = addDays(sd, f.creditDays!);
-      this.out.effects.push({ type: 'saveSale', buyerId: f.buyerId, newBuyerName: f.buyerId ? undefined : f.newBuyerName, amount: f.amount!, creditDays: f.creditDays!, saleDate: sd });
+      this.out.effects.push({ type: 'saveSale', buyerId: f.buyerId, newBuyerName: f.buyerId ? undefined : f.newBuyerName, newBuyerPhone: f.buyerId ? undefined : f.newBuyerPhone, amount: f.amount!, creditDays: f.creditDays!, saleDate: sd });
       if (f.buyerId) this.out.effects.push({ type: 'highlight', buyerIds: [f.buyerId] });
       this.say((p, fm) => p.savedSale(fm, name, due));
     } else if (f.kind === 'payment') {

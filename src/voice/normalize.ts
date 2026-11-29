@@ -131,14 +131,21 @@ export function tokenize(text: string): Token[] {
 /** A keyword set; membership allows short glued suffixes on native-script words ("हज़ारका"). */
 export class Lexicon {
   private set: Set<string>;
-  constructor(words: string[]) { this.set = new Set(words.map(key).filter(Boolean)); }
+  /** keys of the words written in Devanagari / Gujarati */
+  private nativeSet: Set<string>;
+  constructor(words: string[]) {
+    this.set = new Set(words.map(key).filter(Boolean));
+    this.nativeSet = new Set(words.filter(isNative).map(key).filter(Boolean));
+  }
   has(t: Token | string): boolean {
     const k = typeof t === 'string' ? key(t) : t.k;
     if (this.set.has(k)) return true;
     const native = typeof t !== 'string' && isNative(t.raw);
-    // allow inflected forms: "shukravare", "aapshe", "હજારનો"
+    // allow inflected forms: "shukravare", "aapshe", "હજારનો". A native-script word only inflects native-script keywords,
+    // so "पैसा" (paisa) is not read as the English "pay".
     const maxExtra = native ? 4 : 2;
-    for (let i = k.length - 1; i >= Math.max(native ? 3 : 5, k.length - maxExtra); i--) if (this.set.has(k.slice(0, i))) return true;
+    const pool = native ? this.nativeSet : this.set;
+    for (let i = k.length - 1; i >= Math.max(native ? 3 : 5, k.length - maxExtra); i--) if (pool.has(k.slice(0, i))) return true;
     return false;
   }
 }

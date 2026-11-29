@@ -5,13 +5,15 @@ export type ISODate = string;
 export type Lang = 'en' | 'hi' | 'gu';
 
 /** Where a record came from. Imported bills keep their book of origin ("From Tally"). */
-export type RecordSource = 'voice' | 'manual' | 'tally' | 'vyapar' | 'khatabook' | 'csv' | 'seed';
+export type RecordSource = 'voice' | 'manual' | 'tally' | 'vyapar' | 'khatabook' | 'csv' | 'excel' | 'seed';
 
 export interface Business {
   name: string;
   owner: string;
   city: string;
   phone: string;
+  /** Owner's UPI ID (e.g. ramesh@okaxis), added to reminders when set. */
+  upiId?: string;
 }
 
 export interface Buyer {
@@ -19,6 +21,7 @@ export interface Buyer {
   name: string;
   /** Extra spellings people use, in any script ("Guptaji", "गुप्ता"). */
   aliases: string[];
+  /** Indian mobile, digits only with country code: "919825011111". */
   phone?: string;
   /** Language reminders are written and spoken in. */
   preferredLang: Lang;
@@ -67,10 +70,17 @@ export interface PaymentPromise {
   /** The buyer's exact words, e.g. "Friday tak payment kar denge." */
   quote: string;
   followUpDate: ISODate;
-  via: 'voice' | 'call' | 'manual' | 'seed';
+  /** 'reply' = the owner entered the buyer's reply ("Buyer replied"). */
+  via: 'voice' | 'reply' | 'manual' | 'seed';
 }
 
-export type ReminderChannelId = 'whatsapp' | 'call';
+export type ReminderChannelId = 'whatsapp';
+
+/**
+ * What we know about a reminder. DueNote only opens WhatsApp with the message ready; the owner presses Send there,
+ * so delivery is never claimed.
+ */
+export type ReminderStatus = 'opened' | 'cancelled';
 
 export interface Reminder {
   id: string;
@@ -78,10 +88,8 @@ export interface Reminder {
   date: ISODate;
   lang: Lang;
   channel: ReminderChannelId;
+  status: ReminderStatus;
   text: string;
-  /** The buyer's reply, if the channel captured one (simulated call). */
-  reply?: string;
-  simulated: boolean;
 }
 
 export type TimelineKind = 'bill' | 'payment' | 'reminder' | 'promise' | 'promise-broken' | 'promise-kept';
@@ -91,7 +99,7 @@ export interface TimelineEvent {
   kind: TimelineKind;
   refId: string;
   amount?: number;
-  /** Free text detail (quote, channel, bill number). */
+  /** Free text detail (quote, reminder status, bill number). */
   detail?: string;
   /** Sort key within a day. */
   order: number;

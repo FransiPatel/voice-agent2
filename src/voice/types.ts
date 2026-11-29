@@ -30,8 +30,8 @@ export interface SpeechInput {
 }
 
 export interface SpeakOptions {
-  /** 'buyer' is used on the simulated call so the other party sounds different. */
-  voice?: 'duenote' | 'buyer';
+  /** reserved for future voices; DueNote speaks with one voice today */
+  voice?: 'duenote';
 }
 
 /** Text → speech. */

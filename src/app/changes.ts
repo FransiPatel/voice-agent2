@@ -25,7 +25,7 @@ export interface ChangeRecord {
   source?: RecordSource;
 }
 
-export type ActionKey = 'sale' | 'payment' | 'promise' | 'reminder' | 'import' | 'undo' | 'day' | 'reset' | 'buyerLang';
+export type ActionKey = 'sale' | 'payment' | 'promise' | 'reminder' | 'import' | 'undo' | 'day' | 'reset' | 'buyerLang' | 'buyerPhone' | 'business';
 
 export interface ChangeEntry {
   id: number;
@@ -56,7 +56,7 @@ function rows(d: AppData) {
     Promise: d.promises.map<Row>(p => ({ id: p.id, title: bn(p.buyerId),
       fields: { promisedDate: date(p.promisedDate), quote: text(p.quote), followUp: date(p.followUpDate) } })),
     Reminder: d.reminders.map<Row>(r => ({ id: r.id, title: bn(r.buyerId),
-      fields: { channel: text(r.channel === 'call' ? 'Simulated call' : 'WhatsApp'), language: text(r.lang), ...(r.reply ? { reply: text(r.reply) } : {}) } })),
+      fields: { channel: text('WhatsApp'), status: text(r.status === 'cancelled' ? 'Cancelled' : 'Opened in WhatsApp'), language: text(r.lang) } })),
     Buyer: d.buyers.map<Row>(b => {
       const s = summarize(d, b);
       return { id: b.id, title: b.name, source: b.source,

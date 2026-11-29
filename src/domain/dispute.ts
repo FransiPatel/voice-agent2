@@ -12,7 +12,7 @@ export interface DisputeFile {
   daysOverdue: number;
   bills: { billNo: string; date: ISODate; dueDate: ISODate; creditDays: number; amount: number; paid: number; balance: number; daysLate: number; source: string }[];
   payments: { date: ISODate; amount: number; appliedTo: string }[];
-  reminders: Pick<Reminder, 'date' | 'channel' | 'lang' | 'text' | 'reply' | 'simulated'>[];
+  reminders: Pick<Reminder, 'date' | 'channel' | 'status' | 'lang' | 'text'>[];
   promises: { madeOn: ISODate; promisedDate: ISODate; amountDue: number; quote: string; status: PromiseStatus }[];
 }
 
@@ -38,7 +38,7 @@ export function buildDisputeFile(data: AppData, buyerId: string): DisputeFile {
     payments: paymentsOf(data, buyerId).sort((a, b) => a.date.localeCompare(b.date))
       .map(p => ({ date: p.date, amount: p.amount, appliedTo: p.allocations.map(a => billNo(a.billId)).join(', ') || '—' })),
     reminders: remindersOf(data, buyerId).sort((a, b) => a.date.localeCompare(b.date))
-      .map(r => ({ date: r.date, channel: r.channel, lang: r.lang, text: r.text, reply: r.reply, simulated: r.simulated })),
+      .map(r => ({ date: r.date, channel: r.channel, status: r.status, lang: r.lang, text: r.text })),
     promises: promisesOf(data, buyerId).sort((a, b) => a.promisedDate.localeCompare(b.promisedDate))
       .map(p => ({ madeOn: p.madeOn, promisedDate: p.promisedDate, amountDue: p.amountDue, quote: p.quote, status: promiseStatus(p, data.payments, t) })),
   };

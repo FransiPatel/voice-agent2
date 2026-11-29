@@ -5,7 +5,7 @@ import { Assistant } from './Assistant';
 import { Home } from './screens/Home';
 import { BuyerScreen } from './screens/BuyerScreen';
 import { ImportScreen } from './screens/ImportScreen';
-import { CallScreen, ReminderScreen } from './screens/ReminderScreen';
+import { ReminderScreen } from './screens/ReminderScreen';
 import { DisputeView } from './DisputeView';
 import { ChangesPanel, DemoPanel } from './Panels';
 import { DemoDrawerContext } from './demoDrawer';
@@ -22,18 +22,14 @@ export function App() {
     : st.screen === 'buyer' && st.buyerId ? <BuyerScreen id={st.buyerId} />
     : st.screen === 'import' ? <ImportScreen />
     : st.screen === 'reminder' ? <ReminderScreen />
-    : <Home onOpenDesign={() => setShowDesign(true)} />;
+    : <Home />;
 
   return (
     <DemoDrawerContext.Provider value={() => setDrawer(true)}>
     <div className="min-h-full lg:flex lg:items-start lg:justify-center lg:gap-10 lg:p-8">
       <div className="relative h-dvh w-full overflow-hidden bg-paper lg:sticky lg:top-8 lg:h-[min(860px,calc(100dvh-64px))] lg:w-[400px] lg:shrink-0 lg:rounded-[40px] lg:shadow-[0_0_0_10px_#151833,0_0_0_12px_#3a3f6b,0_30px_80px_rgba(21,24,51,.28)]" data-testid="phone">
-        {st.screen === 'call' ? <CallScreen /> : (
-          <>
-            <main className="scroll-thin h-full overflow-y-auto px-4 pt-2 lg:pt-4" style={{ paddingBottom: showDesign ? '24px' : 'calc(var(--dock-h, 190px) + 16px)' }} data-testid="main-scroll">{screen}</main>
-            {!showDesign && <Assistant />}
-          </>
-        )}
+        <main className="scroll-thin h-full overflow-y-auto px-4 pt-2 lg:pt-4" style={{ paddingBottom: showDesign ? '24px' : 'calc(var(--dock-h, 190px) + 16px)' }} data-testid="main-scroll">{screen}</main>
+        {!showDesign && <Assistant />}
       </div>
 
       <aside className="hidden w-[440px] shrink-0 space-y-4 lg:block" aria-label="Demo and what changed">

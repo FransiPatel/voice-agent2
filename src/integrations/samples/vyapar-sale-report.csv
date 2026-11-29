@@ -1,4 +1,0 @@
-Invoice No,Invoice Date,Party Name,Party Phone,Total Amount,Received Amount,Balance Due,Due Date,Payment Status
-VY-1021,05/11/2026,Patel Brothers,9824012345,"18,500",0,"18,500",05/12/2026,Unpaid
-VY-1024,12/11/2026,Desai Hardware,9909012345,"27,000","7,000","20,000",12/12/2026,Partial
-VY-1017,20/10/2026,Mehta Polymers,9898022222,"30,000","30,000",0,19/11/2026,Paid

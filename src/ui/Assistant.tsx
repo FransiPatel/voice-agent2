@@ -140,12 +140,7 @@ function PromptView({ prompt }: { prompt: NonNullable<Prompt> }) {
         </div>
       );
     case 'newBuyer':
-      return (
-        <div className="grid grid-cols-1 gap-2 pb-1">
-          <Btn tone="primary" size="lg" onClick={() => void s.answerNewBuyer(true)}>{t.addNewBuyer(prompt.name)}</Btn>
-          <Btn onClick={() => void s.answerNewBuyer(false)}>{t.otherBuyer}</Btn>
-        </div>
-      );
+      return <NewBuyerForm name={prompt.name} />;
     case 'amount':
       return prompt.keypad ? <Keypad label={t.enterAmount} onSubmit={n => void s.pickAmount(n)} /> : <KeypadToggle label={t.enterAmount} onSubmit={n => void s.pickAmount(n)} />;
     case 'choose-amount':
@@ -185,6 +180,24 @@ function PromptView({ prompt }: { prompt: NonNullable<Prompt> }) {
         </div>
       );
   }
+}
+
+/** New buyer: name from the sentence, optional Indian mobile (validated). Saying "haan" also adds them, without a phone. */
+function NewBuyerForm({ name }: { name: string }) {
+  const s = useStore(); const t = useT();
+  const [phone, setPhone] = useState(''); const [error, setError] = useState(false);
+  const add = async () => { const ok = await s.answerNewBuyer(true, phone); setError(!ok); };
+  return (
+    <form className="grid grid-cols-1 gap-2 pb-1" onSubmit={e => { e.preventDefault(); void add(); }} noValidate data-testid="new-buyer-form">
+      <label className="text-[13.5px] font-semibold text-ink">{t.phoneOptional}
+        <input type="tel" inputMode="tel" value={phone} placeholder={t.phonePlaceholder} onChange={e => { setPhone(e.target.value); setError(false); }} aria-invalid={error}
+          className={`mt-1 min-h-12 w-full rounded-xl bg-paper px-3 text-[16px] ring-1 ${error ? 'ring-red' : 'ring-line'}`} data-testid="new-buyer-phone" />
+      </label>
+      {error && <p role="alert" className="text-[13.5px] font-semibold text-red">{t.phoneInvalid}</p>}
+      <Btn tone="primary" size="lg" type="submit" data-testid="new-buyer-add">{t.addNewBuyer(name)}</Btn>
+      <Btn type="button" onClick={() => void s.answerNewBuyer(false)}>{t.otherBuyer}</Btn>
+    </form>
+  );
 }
 
 function KeypadToggle({ label, onSubmit }: { label: string; onSubmit(n: number): void }) {

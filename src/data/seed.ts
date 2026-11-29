@@ -1,5 +1,6 @@
 import { dueDate } from '../domain/rules';
 import type { AppData } from '../domain/types';
+import { DEFAULT_UPI_ID } from '../config';
 
 /** Demo clock start: Wednesday 25 Nov 2026. */
 export const DEMO_START = '2026-11-25';
@@ -20,7 +21,7 @@ export function seedData(uiLang: AppData['settings']['uiLang'] = 'en'): AppData 
   return {
     version: 1,
     today: DEMO_START,
-    business: { name: 'Ramesh Packaging Works', owner: 'Rameshbhai Patel', city: 'Odhav GIDC, Ahmedabad', phone: '+91 98250 00000' },
+    business: { name: 'Ramesh Packaging Works', owner: 'Rameshbhai Patel', city: 'Odhav GIDC, Ahmedabad', phone: '+91 98250 00000', ...(DEFAULT_UPI_ID ? { upiId: DEFAULT_UPI_ID } : {}) },
     buyers: [
       buyer('b-patel', 'Patel Industries', ['पटेल इंडस्ट्रीज', 'પટેલ ઇન્ડસ્ટ્રીઝ'], '919825011111', 'gu'),
       buyer('b-gupta', 'Gupta Traders', ['Guptaji', 'गुप्ता ट्रेडर्स', 'ગુપ્તા ટ્રેડર્સ'], '919879033333', 'hi'),
@@ -48,13 +49,13 @@ export function seedData(uiLang: AppData['settings']['uiLang'] = 'en'): AppData 
       { id: 'prm-4', buyerId: 'b-gupta', madeOn: '2026-11-12', promisedDate: '2026-11-18', amountDue: 60000, quote: 'Friday tak pakka payment kar denge.', followUpDate: '2026-11-19', via: 'seed' },
     ],
     reminders: [
-      { id: 'rem-1', buyerId: 'b-patel', date: '2026-11-04', lang: 'gu', channel: 'whatsapp', simulated: true,
+      { id: 'rem-1', buyerId: 'b-patel', date: '2026-11-04', lang: 'gu', channel: 'whatsapp', status: 'opened',
         text: 'નમસ્તે Patel Industries, બિલ PI/2026/118 (2 ઑક્ટોબર) ના ₹85,000 1 નવેમ્બરથી બાકી છે. કૃપા કરીને ચુકવણી કરશો. આભાર — Ramesh Packaging Works' },
-      { id: 'rem-2', buyerId: 'b-patel', date: '2026-11-17', lang: 'gu', channel: 'call', simulated: true, reply: 'Budhvare chokkas aapi daish, Rameshbhai.',
+      { id: 'rem-2', buyerId: 'b-patel', date: '2026-11-17', lang: 'gu', channel: 'whatsapp', status: 'opened',
         text: 'નમસ્તે Patel Industries, ₹85,000 હજુ બાકી છે. કૃપા કરીને જલદી ચુકવણી કરશો. આભાર — Ramesh Packaging Works' },
-      { id: 'rem-3', buyerId: 'b-gupta', date: '2026-11-02', lang: 'hi', channel: 'whatsapp', simulated: true,
+      { id: 'rem-3', buyerId: 'b-gupta', date: '2026-11-02', lang: 'hi', channel: 'whatsapp', status: 'opened',
         text: 'नमस्ते Gupta Traders, बिल GT/2026/104 (1 अक्टूबर) के ₹60,000 31 अक्टूबर से बाकी हैं। कृपया जल्दी भुगतान करें। धन्यवाद — Ramesh Packaging Works' },
-      { id: 'rem-4', buyerId: 'b-gupta', date: '2026-11-11', lang: 'hi', channel: 'call', simulated: true, reply: 'Friday tak pakka payment kar denge.',
+      { id: 'rem-4', buyerId: 'b-gupta', date: '2026-11-11', lang: 'hi', channel: 'whatsapp', status: 'opened',
         text: 'नमस्ते Gupta Traders, ₹60,000 अभी बाकी हैं। कृपया जल्दी भुगतान करें। धन्यवाद — Ramesh Packaging Works' },
     ],
     settings: { uiLang, muted: false },

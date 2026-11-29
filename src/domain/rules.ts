@@ -203,7 +203,7 @@ export function timeline(data: AppData, buyerId: string): TimelineEvent[] {
   const ev: TimelineEvent[] = [];
   for (const b of billsOf(data, buyerId)) ev.push({ date: b.date, kind: 'bill', refId: b.id, amount: b.amount, detail: b.billNo, order: 1 });
   for (const p of paymentsOf(data, buyerId)) ev.push({ date: p.date, kind: 'payment', refId: p.id, amount: p.amount, order: 4 });
-  for (const r of remindersOf(data, buyerId)) ev.push({ date: r.date, kind: 'reminder', refId: r.id, detail: r.channel, order: 2 });
+  for (const r of remindersOf(data, buyerId)) ev.push({ date: r.date, kind: 'reminder', refId: r.id, detail: r.status, order: 2 });
   for (const p of promisesOf(data, buyerId)) {
     ev.push({ date: p.madeOn, kind: 'promise', refId: p.id, detail: p.quote, order: 3 });
     const st = promiseStatus(p, data.payments, data.today);

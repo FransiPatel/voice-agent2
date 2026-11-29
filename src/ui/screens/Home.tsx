@@ -223,7 +223,7 @@ function BuyerSheet({ x, onClose }: { x: BuyerSummary; onClose(): void }) {
   const bd = badgeOf(x, t, lang, data.today); const ks = KIND_STYLE[bd.kind];
   const ev = timeline(data, x.buyer.id);
   const text = (e: (typeof ev)[number]) => e.kind === 'bill' ? t.ev.bill(formatINR(e.amount!), e.detail!) : e.kind === 'payment' ? t.ev.payment(formatINR(e.amount!))
-    : e.kind === 'reminder' ? t.ev.reminder(t.channel[e.detail as 'whatsapp' | 'call']) : e.kind === 'promise' ? t.ev.promise(e.detail ?? '') : t.ev[e.kind];
+    : e.kind === 'reminder' ? t.ev.reminder(t.reminderStatus[e.detail as 'opened' | 'cancelled'] ?? '') : e.kind === 'promise' ? t.ev.promise(e.detail ?? '') : t.ev[e.kind];
   return (
     <div className="absolute inset-0 z-40 flex items-end bg-black/40" onClick={onClose} data-testid="buyer-sheet">
       <div className="flex max-h-[82%] w-full flex-col rounded-t-[22px] bg-paper shadow-2xl" onClick={e => e.stopPropagation()} role="dialog" aria-label={x.buyer.name}>
@@ -267,7 +267,7 @@ function SettingsSheet({ onClose }: { onClose(): void }) {
   const seg = 'min-h-11 flex-1 rounded-xl px-3 text-[14px] font-semibold ring-1';
   return (
     <div className="absolute inset-0 z-40 flex items-end bg-black/40" onClick={onClose} data-testid="settings-sheet">
-      <div className="w-full rounded-t-[22px] bg-paper p-4 pb-6 shadow-2xl" onClick={e => e.stopPropagation()} role="dialog" aria-label={t.settings}>
+      <div className="scroll-thin max-h-[90%] w-full overflow-y-auto rounded-t-[22px] bg-paper p-4 pb-6 shadow-2xl" onClick={e => e.stopPropagation()} role="dialog" aria-label={t.settings}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[18px] font-semibold">{t.settings}</h2>
           <button type="button" onClick={onClose} aria-label={t.close} className="grid size-11 place-items-center rounded-full bg-chip"><X size={18} /></button>
@@ -277,6 +277,7 @@ function SettingsSheet({ onClose }: { onClose(): void }) {
           <button type="button" aria-pressed={!muted} onClick={() => { if (muted) s.toggleMute(); }} className={`${seg} ${!muted ? 'bg-brand-soft text-brand-dark ring-brand' : 'bg-card ring-line'}`} data-testid="sound-on">{t.soundOn}</button>
           <button type="button" aria-pressed={muted} onClick={() => { if (!muted) s.toggleMute(); }} className={`${seg} ${muted ? 'bg-brand-soft text-brand-dark ring-brand' : 'bg-card ring-line'}`} data-testid="sound-off">{t.soundOff}</button>
         </div>
+        <OwnerDetails />
         <div className="grid gap-2">
           <button type="button" onClick={() => { onClose(); s.openImport(); }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-card px-4 text-[15px] font-semibold ring-1 ring-line" data-testid="open-import"><Upload size={18} />{t.importTitle}</button>
           <button type="button" onClick={() => { onClose(); void s.exportPayments('tally'); }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-card px-4 text-[15px] font-semibold ring-1 ring-line"><Download size={18} />{t.exportTally}</button>
@@ -284,6 +285,35 @@ function SettingsSheet({ onClose }: { onClose(): void }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Owner name, business name and UPI ID: they go into every reminder. UPI is optional ("not set"). */
+function OwnerDetails() {
+  const s = useStore(); const t = useT(); const biz = useAppState().data.business;
+  const [owner, setOwner] = useState(biz.owner); const [name, setName] = useState(biz.name); const [upi, setUpi] = useState(biz.upiId ?? '');
+  const [upiError, setUpiError] = useState(false); const [saved, setSaved] = useState(false);
+  const field = 'min-h-11 w-full rounded-xl bg-card px-3 text-[16px] ring-1';
+  const save = () => {
+    const bad = !!upi.trim() && !/^[\w.\-]{2,}@[a-zA-Z][\w.\-]{1,}$/.test(upi.trim());
+    setUpiError(bad);
+    if (bad) return;
+    s.setBusiness({ owner, name, upiId: upi });
+    setSaved(true);
+  };
+  const edit = (fn: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => { fn(e.target.value); setSaved(false); };
+  return (
+    <form className="mb-4 space-y-2" onSubmit={e => { e.preventDefault(); save(); }} noValidate data-testid="owner-details">
+      <p className="text-[13px] font-semibold text-muted">{t.yourDetails}</p>
+      <label className="block text-[13.5px] font-semibold text-ink">{t.ownerName}
+        <input value={owner} onChange={edit(setOwner)} className={`${field} mt-1 ring-line`} autoComplete="name" /></label>
+      <label className="block text-[13.5px] font-semibold text-ink">{t.businessName}
+        <input value={name} onChange={edit(setName)} className={`${field} mt-1 ring-line`} autoComplete="organization" /></label>
+      <label className="block text-[13.5px] font-semibold text-ink">{t.upiId} <span className="font-normal text-muted">{biz.upiId ? '' : `· ${t.notSet}`}</span>
+        <input value={upi} onChange={edit(setUpi)} placeholder={t.upiPlaceholder} aria-invalid={upiError} className={`${field} mt-1 ${upiError ? 'ring-red' : 'ring-line'}`} autoComplete="off" autoCapitalize="none" data-testid="upi-input" /></label>
+      {upiError && <p role="alert" className="text-[13.5px] font-semibold text-red">{t.upiInvalid}</p>}
+      <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 text-[15px] font-semibold text-white" data-testid="owner-save">{saved ? <><Check size={16} />{t.savedToast}</> : t.save}</button>
+    </form>
   );
 }
 
@@ -303,7 +333,7 @@ function matches(f: Filter, x: BuyerSummary, data: AppData): boolean {
   }
 }
 
-export function Home({ onOpenDesign }: { onOpenDesign?(): void } = {}) {
+export function Home() {
   const s = useStore(); const st = useAppState(); const t = useT();
   const { data } = st;
   const all = sortForHome(s.summaries());
@@ -336,14 +366,7 @@ export function Home({ onOpenDesign }: { onOpenDesign?(): void } = {}) {
       <QuickActions />
       <section ref={listRef} aria-label={t.accountsTitle}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2" data-testid="filters">
-          <div className="flex items-center gap-2">
-            <h2 className="text-[18px] font-bold text-ink">{t.accountsTitle}</h2>
-            {onOpenDesign && (
-              <button type="button" onClick={onOpenDesign} className="rounded-full bg-kesar-soft px-2.5 py-0.5 text-[11.5px] font-bold text-kesar-ink ring-1 ring-kesar/30 hover:bg-kesar-soft/80">
-                Design System
-              </button>
-            )}
-          </div>
+          <h2 className="text-[18px] font-bold text-ink">{t.accountsTitle}</h2>
           <div className="flex flex-wrap items-center gap-2">
             {chips.map(([f, label]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={chip(filter === f)} data-testid={`filter-${f}`}>{label}</button>)}
             {extra && <button type="button" aria-pressed onClick={() => setFilter('all')} aria-label={t.clearFilter} className={chip(true)} data-testid={`filter-${extra[0]}`}>{extra[1]}<X size={14} /></button>}

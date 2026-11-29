@@ -1,5 +1,6 @@
 import { Printer, X } from 'lucide-react';
 import { formatINR } from '../domain/money';
+import { formatIndianMobile } from '../domain/phone';
 import { fullDate } from '../app/i18n';
 import { useAppState, useStore, useT } from './useStore';
 
@@ -31,7 +32,7 @@ export function DisputeView({ buyerId }: { buyerId: string }) {
         </header>
         <section className="mt-3 grid grid-cols-2 gap-4">
           <div><p className="text-[11px] font-semibold text-stone-500">Supplier</p><p className="font-semibold">{f.supplier.name}</p><p>{f.supplier.owner}</p><p>{f.supplier.city}</p><p>{f.supplier.phone}</p></div>
-          <div><p className="text-[11px] font-semibold text-stone-500">Buyer</p><p className="font-semibold">{f.buyer.name}</p>{f.buyer.phone && <p>+{f.buyer.phone}</p>}<p>Customer since {d(f.buyer.createdOn)}</p></div>
+          <div><p className="text-[11px] font-semibold text-stone-500">Buyer</p><p className="font-semibold">{f.buyer.name}</p>{f.buyer.phone && <p>{formatIndianMobile(f.buyer.phone)}</p>}<p>Customer since {d(f.buyer.createdOn)}</p></div>
         </section>
 
         <h2 className="mb-1 mt-4 border-b border-stone-400 text-[12px] font-bold">Bills</h2>
@@ -44,9 +45,10 @@ export function DisputeView({ buyerId }: { buyerId: string }) {
         {f.payments.length ? <table className="w-full border-collapse"><thead><tr><th className={th}>Date</th><th className={`${th} text-right`}>Amount</th><th className={th}>Applied to</th></tr></thead>
           <tbody>{f.payments.map((p, i) => <tr key={i}><td className={td}>{d(p.date)}</td><td className={`${td} text-right`}>{formatINR(p.amount)}</td><td className={td}>{p.appliedTo}</td></tr>)}</tbody></table> : <p>None recorded.</p>}
 
-        <h2 className="mb-1 mt-4 border-b border-stone-400 text-[12px] font-bold">Reminders sent</h2>
-        {f.reminders.length ? <table className="w-full border-collapse"><thead><tr><th className={th}>Date</th><th className={th}>Channel</th><th className={th}>Message</th><th className={th}>Reply</th></tr></thead>
-          <tbody>{f.reminders.map((r, i) => <tr key={i}><td className={`${td} whitespace-nowrap`}>{d(r.date)}</td><td className={td}>{r.channel === 'call' ? 'Call' : 'WhatsApp'}{r.simulated ? ' (simulated)' : ''}</td><td className={`${td} whitespace-pre-line`}>{r.text}</td><td className={td}>{r.reply ? `“${r.reply}”` : '—'}</td></tr>)}</tbody></table> : <p>None recorded.</p>}
+        <h2 className="mb-1 mt-4 border-b border-stone-400 text-[12px] font-bold">Reminders</h2>
+        {f.reminders.length ? <table className="w-full border-collapse"><thead><tr><th className={th}>Date</th><th className={th}>Channel</th><th className={th}>Status</th><th className={th}>Message</th></tr></thead>
+          <tbody>{f.reminders.map((r, i) => <tr key={i} data-testid="evidence-reminder"><td className={`${td} whitespace-nowrap`}>{d(r.date)}</td><td className={td}>WhatsApp</td><td className={`${td} whitespace-nowrap`}>{r.status === 'cancelled' ? 'Cancelled' : 'Opened in WhatsApp'}</td><td className={`${td} whitespace-pre-line`}>{r.text}</td></tr>)}</tbody></table> : <p>None recorded.</p>}
+        <p className="mt-1 text-[11px] text-stone-500">“Opened in WhatsApp” means the message was prepared in the supplier’s WhatsApp; DueNote does not confirm delivery.</p>
 
         <h2 className="mb-1 mt-4 border-b border-stone-400 text-[12px] font-bold">Promises to pay</h2>
         <table className="w-full border-collapse"><thead><tr><th className={th}>Made on</th><th className={th}>Promised for</th><th className={`${th} text-right`}>Owed then</th><th className={th}>Buyer’s words</th><th className={th}>Status</th></tr></thead>

@@ -59,8 +59,8 @@ const FIELD: Record<string, string> = {
   reminderLang: 'Reminder language', phone: 'Phone', today: 'Today',
 };
 const ACTION: Record<ChangeEntry['action'], string> = {
-  sale: 'Sale recorded', payment: 'Payment recorded', promise: 'Promise saved', reminder: 'Reminder sent', import: 'Bills imported', undo: 'Undo',
-  day: 'Clock moved +1 day', reset: 'Demo data reset', buyerLang: 'Reminder language changed',
+  sale: 'Sale recorded', payment: 'Payment recorded', promise: 'Promise saved', reminder: 'Reminder logged', import: 'Bills imported', undo: 'Undo',
+  day: 'Clock moved +1 day', reset: 'Demo data reset', buyerLang: 'Reminder language changed', buyerPhone: 'Phone changed', business: 'Owner details changed',
 };
 const VIA: Record<ChangeEntry['via'], string> = { voice: 'by voice', typed: 'typed', tap: 'by tap', demo: 'guided demo (voice)', system: 'automatic' };
 

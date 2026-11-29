@@ -1,0 +1,12 @@
+buyer_name,amount_due,phone,due_date,bill_no,bill_date,language
+Bhavani Textiles,"45,000",9825012345,2026-11-05,BT/101,2026-10-06,gu
+Bhavani Textiles,"30,000",9825012345,2026-12-10,BT/118,2026-11-10,gu
+Sharma Hardware,"62,500",+91 98790 22222,20/11/2026,SH/2026/44,21/10/2026,hi
+Joshi Electricals,"18,000",,2026-12-05,JE-310,2026-11-05,gu
+Pinto Enterprises,"1,25,000",919898033333,2026-11-15,PE/77,2026-10-16,en
+Agarwal Steel,"25,000",9724044444,2026-11-10,AS/2026/03,2026-10-11,hi
+Agarwal Steel,"55,000",9724044444,2026-12-15,AS/2026/09,2026-11-15,hi
+Mahalaxmi Plastics,"40,000",,28/11/2026,MP-55,29/10/2026,gu
+Fernandes Traders,"35,000",9898055555,2026-12-20,FT/12,2026-11-20,en
+Rathod Kirana Stores,"49,500",,30/11/2026,RK-9,31/10/2026,hi
+Total,"4,85,000",,,,,
