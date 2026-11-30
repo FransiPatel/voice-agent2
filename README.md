@@ -166,5 +166,3 @@ React 19 + TypeScript + Vite 6 + Tailwind CSS 4, Vitest for tests, and nginx (Do
 | `src/ui/` | React screens: home, buyer, import, reminder, evidence file, assistant dock, demo panel |
 | `samples/`, `public/samples/` | Import samples (the `public` copy is what the app links to) |
 | `Dockerfile`, `nginx.conf`, `docker-compose.yml` | Production image: Node 20 builds, nginx 1.27 serves `dist/` with SPA fallback |
-
-`munshi-pwa/` is an earlier, separate prototype. It is not part of this app or its Docker image.

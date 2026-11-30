@@ -25,7 +25,7 @@ export function addSale(data: AppData, a: { buyerId?: string; newBuyerName?: str
   const d = clone(data);
   const buyerId = a.buyerId ?? newBuyer(d, a.newBuyerName!, 'voice', a.newBuyerLang ?? 'hi', a.newBuyerPhone).id;
   const id = nextId(d, 'bill');
-  d.bills.push({ id, buyerId, billNo: `MUN/${d.today.slice(0, 4)}/${String(d.seq).padStart(4, '0')}`, date: a.saleDate, creditDays: a.creditDays, dueDate: dueDate(a.saleDate, a.creditDays), amount: a.amount, source: 'voice', createdOn: d.today });
+  d.bills.push({ id, buyerId, billNo: `DN/${d.today.slice(0, 4)}/${String(d.seq).padStart(4, '0')}`, date: a.saleDate, creditDays: a.creditDays, dueDate: dueDate(a.saleDate, a.creditDays), amount: a.amount, source: 'voice', createdOn: d.today });
   return { data: d, billId: id, buyerId };
 }
 

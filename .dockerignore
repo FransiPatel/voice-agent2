@@ -5,5 +5,3 @@ dist
 .env
 .env.*
 !.env.example
-# separate earlier prototype, not part of the DueNote build
-munshi-pwa
