@@ -115,7 +115,7 @@ describe('guided demo flow (sample data + CSV added)', async () => {
     expect(st().dialog.flow).toMatchObject({ kind: 'dispute', stage: 'confirm_dispute', buyerId: 'b-patel' });
   });
 
-  it('8. evidence file: WhatsApp reminders (no calls) and both broken promises', async () => {
+  it('8. evidence file: WhatsApp reminders and both broken promises', async () => {
     await s.utter('Haan', 'voice');
     expect(st().disputeBuyerId).toBe('b-patel');
     const f = s.disputeFile('b-patel');
@@ -259,6 +259,46 @@ describe.each(LANGS)('Task 3 flow in $lang (Replace current data)', async L => {
   });
 });
 
+describe('guided demo (DEMO_STEPS) runs end to end in English', async () => {
+  const { DEMO_STEPS } = await import('./demo');
+  const { store: s, spoken, opened } = makeStore();
+  await s.init();
+  const st = () => s.getState();
+  const ENGLISH_ONLY = /^[\x20-\x7E₹“”’–—…\n]*$/; // no Devanagari / Gujarati script
+
+  it('every step works, and every reply and the reminder are English', async () => {
+    for (let i = 0; i < DEMO_STEPS.length; i++) {
+      await s.nextDemo();
+      // the presenter taps "Send on WhatsApp" when the demo stops for them
+      if (DEMO_STEPS[i].waitForPresenter) await s.reminderWhatsApp('demo');
+    }
+    const pinto = idOf(s, 'Pinto Enterprises');
+    expect(st().data.bills.find(b => b.buyerId === 'b-gupta' && b.amount === 40000)).toBeTruthy();
+    expect(opened).toHaveLength(1);
+    expect(opened[0]).toMatch(/^https:\/\/wa\.me\/919898033333\?text=Hello%20Pinto%20Enterprises/);
+    expect(st().data.reminders.at(-1)).toMatchObject({ buyerId: pinto, status: 'opened', lang: 'en' });
+    expect(st().data.promises.at(-1)).toMatchObject({ buyerId: pinto, promisedDate: '2026-11-27', quote: 'We will pay by Friday.', via: 'reply' });
+    expect(buyerBalance(st().data, 'b-shree')).toBe(15000);
+    expect(st().data.today).toBe('2026-11-26');
+    expect(buyerStatus(st().data, 'b-patel', st().data.today)).toBe('dispute-ready');
+    expect(st().data.reminders.at(-1)!.text).toMatch(ENGLISH_ONLY);
+    for (const line of spoken) expect(line, line).toMatch(ENGLISH_ONLY);
+    expect(spoken.join(' ')).not.toMatch(/\b(karun|karu|haan|baki|baaki|din)\b/i);
+  });
+});
+
+describe('Examples chips (English) all work on the demo data', async () => {
+  const { EXAMPLE_PHRASES } = await import('./i18n');
+  it.each(EXAMPLE_PHRASES)('%s', async phrase => {
+    const { store: s } = makeStore(); await s.init();
+    await s.utter(phrase, 'typed', undefined, 1);
+    const st = s.getState();
+    const acted = st.screen === 'reminder' || st.dialog.flow?.stage === 'confirm' || st.highlight.length > 0;
+    expect(acted, st.reply?.display).toBe(true);
+    expect(st.reply!.display).toMatch(/^[\x20-\x7E₹“”’–—…]*$/);
+  });
+});
+
 describe('reminders', () => {
   it('Cancel logs the reminder as cancelled (and nothing is opened)', async () => {
     const { store: s, opened } = makeStore(); await s.init();
@@ -356,8 +396,8 @@ describe('import', () => {
   });
 });
 
-describe('old saved data (simulated calls) is migrated on load', () => {
-  it('drops call reminders, keeps WhatsApp ones as "opened", maps promise via', async () => {
+describe('data saved by older builds is migrated on load', () => {
+  it('keeps only WhatsApp reminders (as "opened"), fixes unknown promise sources', async () => {
     const repo = new MemoryRepository();
     const legacy = { ...makeStore().store.getState().data } as AppData;
     (legacy as unknown as { reminders: object[] }).reminders = [

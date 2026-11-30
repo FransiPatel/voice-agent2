@@ -7,6 +7,7 @@ import type { AppData, Lang } from '../../domain/types';
 import { shortDate, type Strings } from '../../app/i18n';
 import { useAppState, useStore, useT } from '../useStore';
 import { DemoDrawerContext } from '../demoDrawer';
+import { AnimatedINR } from '../motion';
 
 /** Each language is written in its own script. */
 export const LANG_NAME: Record<Lang, string> = { gu: 'ગુજરાતી', hi: 'हिंदी', en: 'English' };
@@ -48,7 +49,7 @@ function LanguageMenu() {
 function Header({ onSettings }: { onSettings(): void }) {
   const t = useT();
   return (
-    <header className="sticky top-0 z-20 -mx-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 bg-paper/95 px-4 pb-2 pt-2 backdrop-blur" data-testid="header">
+    <header className="sticky top-0 z-20 -mx-4 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 app-bar px-4 pb-2 pt-4 lg:pt-6" data-testid="header">
       <span className="row-span-2 grid size-10 shrink-0 place-items-center self-center rounded-full bg-brand text-[20px] font-bold text-white" aria-hidden>D</span>
       <h1 className="truncate text-[17px] font-semibold leading-tight" data-testid="brand">{t.appName}</h1>
       <div className="flex items-center gap-2">
@@ -64,10 +65,10 @@ function Header({ onSettings }: { onSettings(): void }) {
 
 type Filter = 'all' | 'late' | 'week' | 'promises' | 'today' | 'paid';
 
-function Tile({ label, value, tone, active, onClick, testid }: { label: string; value: string; tone?: 'late'; active: boolean; onClick(): void; testid: string }) {
+function Tile({ label, value, tone, active, onClick, testid }: { label: string; value: React.ReactNode; tone?: 'late'; active: boolean; onClick(): void; testid: string }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active} data-testid={testid}
-      className={`flex min-h-[62px] min-w-0 flex-col justify-between rounded-xl p-2.5 text-left transition-all ${active ? 'bg-white/25 ring-2 ring-white shadow-inner' : 'bg-white/10 hover:bg-white/15'}`}>
+      className={`flex min-h-[62px] min-w-0 flex-col justify-between rounded-xl p-2.5 text-left transition-all ${active ? 'glass-tile !bg-white/25 ring-2 ring-white' : 'glass-tile hover:!bg-white/15'}`}>
       <span className="whitespace-nowrap text-[12px] font-medium leading-tight text-white/85">{label}</span>
       <span className={`truncate text-[16px] font-bold tabular-nums ${tone === 'late' ? 'text-red-soft font-extrabold' : 'text-white'}`}>{value}</span>
     </button>
@@ -84,10 +85,10 @@ function Hero({ filter, setFilter }: { filter: Filter; setFilter(f: Filter): voi
         <p className="text-[13.5px] font-medium text-white/80">{t.owedLabel}</p>
         <p className="truncate text-[13px] text-white/70" data-testid="today">{shortDate(data.today, lang)}</p>
       </div>
-      <p className="mt-1 text-[34px] font-bold leading-tight tabular-nums tracking-tight" data-testid="total-due">{formatINR(tot.due)}</p>
+      <p className="mt-1 text-[34px] font-bold leading-tight tabular-nums tracking-tight"><AnimatedINR value={tot.due} testid="total-due" /></p>
       <div className="mt-4 grid grid-cols-3 gap-2">
-        <Tile label={t.statLate} value={formatINR(hs.late)} tone="late" active={filter === 'late'} onClick={() => pick('late')} testid="stat-late" />
-        <Tile label={t.statWeek} value={formatINR(hs.thisWeek)} active={filter === 'week'} onClick={() => pick('week')} testid="stat-week" />
+        <Tile label={t.statLate} value={<AnimatedINR value={hs.late} />} tone="late" active={filter === 'late'} onClick={() => pick('late')} testid="stat-late" />
+        <Tile label={t.statWeek} value={<AnimatedINR value={hs.thisWeek} />} active={filter === 'week'} onClick={() => pick('week')} testid="stat-week" />
         <Tile label={t.statPromises} value={String(hs.promisesToday)} active={filter === 'today'} onClick={() => pick('today')} testid="stat-promises" />
       </div>
     </section>
@@ -168,7 +169,7 @@ function BuyerCard({ x, hl, onOpen }: { x: BuyerSummary; hl: boolean; onOpen(id:
   const b = x.buyer; const bd = badgeOf(x, t, lang, data.today); const st = KIND_STYLE[bd.kind];
   return (
     <article data-buyer={b.id} data-highlighted={hl || undefined} data-testid={`buyer-${b.id}`}
-      className={`relative overflow-hidden bg-card px-3.5 py-3.5 transition-colors hover:bg-chip/30 ${hl ? 'glow ring-2 !ring-kesar bg-kesar-soft/30' : ''}`}>
+      className={`relative overflow-hidden bg-card px-3.5 py-3.5 transition-colors hover:bg-chip/30 ${hl ? 'glow anim-pop ring-2 !ring-kesar bg-kesar-soft/30' : ''}`}>
       <div className="flex items-start justify-between gap-3">
         <button type="button" onClick={() => onOpen(b.id)} className="flex items-start gap-3 min-w-0 flex-1 text-left" data-testid="open-sheet">
           <span className={`grid size-10 shrink-0 place-items-center rounded-full font-bold text-[15px] ${x.daysOverdue > 0 ? 'bg-red-soft text-red-ink' : x.openPromise ? 'bg-blue-soft text-blue-ink' : 'bg-chip text-ink'}`} aria-hidden>
@@ -201,7 +202,7 @@ function PaidRow({ x, hl, onOpen }: { x: BuyerSummary; hl: boolean; onOpen(id: s
   const t = useT(); const { data } = useAppState(); const lang = data.settings.uiLang; const bd = badgeOf(x, t, lang, data.today);
   return (
     <button type="button" onClick={() => onOpen(x.buyer.id)} data-buyer={x.buyer.id} data-testid={`buyer-${x.buyer.id}`}
-      className={`relative flex min-h-12 w-full items-center justify-between gap-3 bg-card px-3.5 py-3 text-left transition-colors hover:bg-chip/50 ${hl ? 'glow ring-2 !ring-kesar' : ''}`}>
+      className={`relative flex min-h-12 w-full items-center justify-between gap-3 bg-card px-3.5 py-3 text-left transition-colors hover:bg-chip/50 ${hl ? 'glow anim-pop ring-2 !ring-kesar' : ''}`}>
       <div className="flex items-center gap-3 min-w-0">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-green-soft text-sm font-bold text-green" aria-hidden>✓</span>
         <span className="min-w-0 truncate text-[16px] font-bold text-ink">{x.buyer.name}</span>
@@ -225,8 +226,8 @@ function BuyerSheet({ x, onClose }: { x: BuyerSummary; onClose(): void }) {
   const text = (e: (typeof ev)[number]) => e.kind === 'bill' ? t.ev.bill(formatINR(e.amount!), e.detail!) : e.kind === 'payment' ? t.ev.payment(formatINR(e.amount!))
     : e.kind === 'reminder' ? t.ev.reminder(t.reminderStatus[e.detail as 'opened' | 'cancelled'] ?? '') : e.kind === 'promise' ? t.ev.promise(e.detail ?? '') : t.ev[e.kind];
   return (
-    <div className="absolute inset-0 z-40 flex items-end bg-black/40" onClick={onClose} data-testid="buyer-sheet">
-      <div className="flex max-h-[82%] w-full flex-col rounded-t-[22px] bg-paper shadow-2xl" onClick={e => e.stopPropagation()} role="dialog" aria-label={x.buyer.name}>
+    <div className="absolute inset-0 z-40 flex items-end bg-black/30 backdrop-blur-[3px] anim-fade" onClick={onClose} data-testid="buyer-sheet">
+      <div className="flex max-h-[82%] w-full flex-col anim-sheet glass glass-strong rounded-t-[26px]" onClick={e => e.stopPropagation()} role="dialog" aria-label={x.buyer.name}>
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" />
         <div className="flex items-start justify-between gap-3 px-4 pb-2 pt-3">
           <div className="min-w-0">
@@ -266,8 +267,8 @@ function SettingsSheet({ onClose }: { onClose(): void }) {
   const openDemo = useContext(DemoDrawerContext);
   const seg = 'min-h-11 flex-1 rounded-xl px-3 text-[14px] font-semibold ring-1';
   return (
-    <div className="absolute inset-0 z-40 flex items-end bg-black/40" onClick={onClose} data-testid="settings-sheet">
-      <div className="scroll-thin max-h-[90%] w-full overflow-y-auto rounded-t-[22px] bg-paper p-4 pb-6 shadow-2xl" onClick={e => e.stopPropagation()} role="dialog" aria-label={t.settings}>
+    <div className="absolute inset-0 z-40 flex items-end bg-black/30 backdrop-blur-[3px] anim-fade" onClick={onClose} data-testid="settings-sheet">
+      <div className="scroll-thin max-h-[90%] w-full overflow-y-auto anim-sheet glass glass-strong rounded-t-[26px] p-4 pb-6" onClick={e => e.stopPropagation()} role="dialog" aria-label={t.settings}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[18px] font-semibold">{t.settings}</h2>
           <button type="button" onClick={onClose} aria-label={t.close} className="grid size-11 place-items-center rounded-full bg-chip"><X size={18} /></button>

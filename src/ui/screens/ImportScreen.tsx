@@ -36,7 +36,7 @@ export function ImportScreen() {
 
   return (
     <div className="flex flex-col gap-4 pb-4">
-      <div className="sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-paper/95 px-2 py-2 backdrop-blur">
+      <div className="sticky top-0 z-10 -mx-4 flex items-center gap-2 app-bar px-2 pb-2 pt-4 lg:pt-6">
         <button type="button" onClick={() => (ses.step === 'source' ? s.goHome() : s.openImport())} aria-label={t.back} className="grid size-11 place-items-center rounded-xl"><ArrowLeft /></button>
         <h1 className="min-w-0 truncate text-xl font-bold">{t.importTitle}</h1>
       </div>

@@ -14,7 +14,7 @@ const store = new Store({
   speechIn: new WebSpeechInput(),
   speechOut: speechOut.supported ? speechOut : new SilentSpeechOutput(),
   ...browserPlatform,
-  defaultLang: 'gu',
+  defaultLang: 'en',
 });
 void store.init();
 // handy for debugging in the console

@@ -29,44 +29,44 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     title: 'Record a sale by voice',
-    does: '“Gupta Traders ko 40,000 ka maal diya, 30 din ka credit.” → “Haan.”',
+    does: '“Sold goods worth 40,000 to Gupta Traders, 30 days credit.” → “Yes.”',
     async run(s, wait) {
-      await s.demoSay('Gupta Traders ko 40,000 ka maal diya, 30 din ka credit.'); await pause(wait, 1300);
-      await s.demoSay('Haan');
+      await s.demoSay('Sold goods worth 40,000 to Gupta Traders, 30 days credit.'); await pause(wait, 1300);
+      await s.demoSay('Yes');
     },
   },
   {
     title: 'Who owes today?',
-    does: '“Aaj kiska paisa baaki hai?” DueNote reads out the three most overdue and highlights them.',
-    async run(s) { await s.demoSay('Aaj kiska paisa baaki hai?'); },
+    does: '“Who owes me money today?” DueNote reads out the three most overdue and highlights them.',
+    async run(s) { await s.demoSay('Who owes me money today?'); },
   },
   {
     title: 'Reminder → WhatsApp',
-    does: '“Krishna Auto Parts ko reminder bhejo.” The Hindi draft is approved. Now tap “Send on WhatsApp”: WhatsApp opens with the message ready (press Send there). It is logged as “Opened in WhatsApp”. Then press Play or Next.',
+    does: '“Send a reminder to Pinto Enterprises.” The English draft is approved. Now tap “Send on WhatsApp”: WhatsApp opens with the message ready (press Send there). It is logged as “Opened in WhatsApp”. Then press Play or Next.',
     waitForPresenter: true,
     async run(s, wait) {
-      await s.demoSay('Krishna Auto Parts ko reminder bhejo.'); await pause(wait, 1500);
+      await s.demoSay('Send a reminder to Pinto Enterprises.'); await pause(wait, 1500);
       s.reminderApprove();
     },
   },
   {
     title: 'Buyer replied',
-    does: 'On Krishna Auto Parts’ page: “Buyer replied” → “Friday tak payment kar denge.” The confirm sheet shows Promise: Friday 27 Nov → “Haan.”',
+    does: 'On Pinto Enterprises’ page: “Buyer replied” → “We will pay by Friday.” The confirm sheet shows Promise: Friday 27 Nov → “Yes.”',
     async run(s, wait) {
-      const id = idOf(s, 'Krishna Auto Parts');
+      const id = idOf(s, 'Pinto Enterprises');
       if (!id) return;
       s.openBuyer(id); await pause(wait);
-      await s.buyerReplied(id, 'Friday tak payment kar denge.', 'demo'); await pause(wait, 1500);
-      await s.demoSay('Haan');
+      await s.buyerReplied(id, 'We will pay by Friday.', 'demo'); await pause(wait, 1500);
+      await s.demoSay('Yes');
     },
   },
   {
-    title: 'Part payment in Gujarati',
-    does: '“Shree Packaging na 20,000 aavya.” → “Haa.” Applied to the oldest bill; ₹15,000 is still due.',
+    title: 'Part payment',
+    does: '“Received 20,000 from Shree Packaging.” → “Yes.” Applied to the oldest bill; ₹15,000 is still due.',
     async run(s, wait) {
       s.goHome(); await pause(wait, 400);
-      await s.demoSay('Shree Packaging na 20,000 aavya.'); await pause(wait, 1300);
-      await s.demoSay('Haa');
+      await s.demoSay('Received 20,000 from Shree Packaging.'); await pause(wait, 1300);
+      await s.demoSay('Yes');
     },
   },
   {
@@ -76,8 +76,8 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     title: 'Evidence file',
-    does: '“Haan.” A printable one-page file opens: bills, payments, WhatsApp reminders and both broken promises.',
-    async run(s, wait) { await s.demoSay('Haan'); await pause(wait, 2500); },
+    does: '“Yes.” A printable one-page file opens: bills, payments, WhatsApp reminders and both broken promises.',
+    async run(s, wait) { await s.demoSay('Yes'); await pause(wait, 2500); },
   },
   {
     title: 'Export payments for Tally',

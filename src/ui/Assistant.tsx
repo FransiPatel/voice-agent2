@@ -5,6 +5,7 @@ import { EXAMPLE_PHRASES, shortDate, fullDate } from '../app/i18n';
 import { promptFor, type Prompt } from '../app/prompt';
 import { useAppState, useStore, useT } from './useStore';
 import { Btn, Keypad, TranscriptView, Wave } from './components';
+import { colorOf, SavedCheck } from './motion';
 
 /** Bottom area: the assistant strip (greeting / reply / prompt), then the dock [type] [mic] [examples]. */
 export function Assistant() {
@@ -24,31 +25,34 @@ export function Assistant() {
   }, []);
 
   return (
-    <div ref={box} className="absolute inset-x-0 bottom-0 z-20 flex flex-col" data-testid="assistant">
+    <div ref={box} className="dock-backdrop absolute inset-x-0 bottom-0 z-20 flex flex-col" data-testid="assistant">
       {st.undo && (
-        <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-xl bg-ink px-4 py-2.5 text-card shadow-lg" role="status">
-          <span className="min-w-0 truncate text-[14.5px] font-medium"><Check size={16} className="mr-1.5 inline text-green" />{t.savedToast} · {st.undo.label}</span>
+        <div key={st.undo.entryId} className="anim-pop glass-dark mx-3 mb-2 flex items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-card" role="status">
+          <span className="flex min-w-0 items-center gap-2 text-[14.5px] font-medium">
+            <SavedCheck color={colorOf(st.changes.find(c => c.id === st.undo!.entryId)?.action)} />
+            <span className="truncate">{t.savedToast} · {st.undo.label}</span>
+          </span>
           <button type="button" onClick={() => void s.undo()} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 font-bold text-kesar hover:bg-white/10" data-testid="undo"><Undo2 size={16} />{t.undo}</button>
         </div>
       )}
-      {st.toast && <div className="mx-3 mb-2 rounded-xl bg-kesar-soft px-3 py-2 text-[14px] text-kesar-ink ring-1 ring-kesar/40">{st.toast}</div>}
+      {st.toast && <div key={st.toast} className="anim-pop glass mx-3 mb-2 rounded-2xl px-3 py-2 text-[14px] font-medium text-kesar-ink">{st.toast}</div>}
 
-      <div className={`flex flex-col transition-all duration-200 ${expanded || showEx ? 'rounded-t-[32px] bg-card shadow-2xl ring-1 ring-line max-h-[82vh]' : 'mx-3 mb-2 rounded-[28px] bg-card/95 backdrop-blur-md shadow-[0_8px_28px_rgba(17,20,24,0.12)] ring-1 ring-line'}`}>
+      <div className={`relative flex flex-col transition-[border-radius,margin] duration-300 ${st.listening ? 'listening-aura' : ''} ${expanded || showEx ? 'glass glass-strong rounded-t-[32px] max-h-[82vh]' : 'glass mx-3 mb-2 rounded-[28px]'}`}>
         <div className="scroll-thin space-y-2 overflow-y-auto px-4 pt-3">
           {st.reply && (
             <div className="flex items-start gap-2.5" data-testid="reply">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-white">{t.assistant[0]}</span>
-              <p className={`min-w-0 flex-1 whitespace-pre-line pt-1 text-[15px] font-semibold leading-6 [text-wrap:balance] ${expanded ? '' : 'line-clamp-2'}`} aria-live="polite" data-testid="reply-text">{st.reply.display}</p>
+              <span className={`grid size-8 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-white transition-shadow ${st.speaking ? 'mic-glow' : ''}`}>{t.assistant[0]}</span>
+              <p key={st.reply.display} className={`anim-rise min-w-0 flex-1 whitespace-pre-line pt-1 text-[15px] font-semibold leading-6 [text-wrap:balance] ${expanded ? '' : 'line-clamp-2'}`} aria-live="polite" data-testid="reply-text">{st.reply.display}</p>
               {prompt && <button type="button" onClick={() => void s.cancel()} aria-label={t.cancel} className="grid size-11 shrink-0 place-items-center rounded-lg text-muted hover:bg-chip"><X size={20} /></button>}
             </div>
           )}
           {st.interim !== null && st.interim !== undefined && (
-            <div className="flex items-center gap-2 rounded-xl bg-paper px-3 py-2 text-[17px] text-muted ring-1 ring-line" data-testid="live-transcript">{st.listening && <Wave />}<span className="min-w-0 flex-1 text-ink font-medium">{st.interim || t.listening}</span></div>
+            <div className="anim-fade flex items-center gap-2 rounded-xl bg-white/70 px-3 py-2 text-[17px] text-muted ring-1 ring-line" data-testid="live-transcript">{st.listening && <Wave />}<span className="min-w-0 flex-1 text-ink font-medium">{st.interim || t.listening}</span></div>
           )}
-          {st.transcript && st.interim === null && expanded && <TranscriptView tr={st.transcript} />}
-          {prompt && <PromptView prompt={prompt} />}
+          {st.transcript && st.interim === null && expanded && <TranscriptView key={st.transcript.text} tr={st.transcript} />}
+          {prompt && <div key={promptKey(prompt)} className="anim-pop"><PromptView prompt={prompt} /></div>}
           {showEx && (
-            <div data-testid="examples" className="pb-1">
+            <div data-testid="examples" className="anim-rise pb-1">
               <p className="mb-2 text-[13px] font-bold uppercase tracking-wider text-muted">{t.examplesTitle}</p>
               <div className="flex flex-col items-start gap-2 pb-1">
                 {EXAMPLE_PHRASES.map(ex => (
@@ -75,7 +79,7 @@ export function Assistant() {
           </DockCell>
           <DockCell label={st.listening ? t.listening : t.dockSpeak} strong>
             <button type="button" onClick={() => s.micTap()} aria-label={st.listening ? t.stop : t.tapToSpeak}
-              className={`relative grid size-16 place-items-center rounded-full bg-kesar text-white shadow-lg active:scale-95 transition-transform ${st.listening ? 'mic-ring' : ''}`} data-testid="mic">
+              className={`relative grid size-16 place-items-center rounded-full bg-kesar text-white shadow-lg active:scale-95 transition-[transform,box-shadow] duration-200 ${st.listening ? 'mic-ring mic-glow scale-105' : ''}`} data-testid="mic">
               {st.listening ? <Square size={24} fill="currentColor" /> : <Mic size={30} />}
             </button>
           </DockCell>
@@ -87,6 +91,11 @@ export function Assistant() {
       </div>
     </div>
   );
+}
+
+/** Re-run the entrance animation only when the kind of question changes (not on every keypad press). */
+function promptKey(p: NonNullable<Prompt>): string {
+  return p.kind === 'confirm' ? `confirm-${p.card.kind}-${p.card.big ? 'big' : ''}` : p.kind;
 }
 
 /** One dock column: a 64px-tall slot for the button, then the label, so all three labels share a baseline. */

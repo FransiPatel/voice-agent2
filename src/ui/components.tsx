@@ -81,13 +81,13 @@ export function TranscriptView({ tr }: { tr: Transcript }) {
   let at = 0;
   tr.highlights.forEach((h, i) => {
     if (h.start > at) parts.push(tr.text.slice(at, h.start));
-    parts.push(<mark key={i} className={`hl-${h.role} bg-transparent`} data-role={h.role}>{tr.text.slice(h.start, h.end)}</mark>);
+    parts.push(<mark key={i} className={`hl-${h.role} mark-pop bg-transparent`} style={{ animationDelay: `${180 + i * 90}ms` }} data-role={h.role}>{tr.text.slice(h.start, h.end)}</mark>);
     at = h.end;
   });
   if (at < tr.text.length) parts.push(tr.text.slice(at));
   const low = tr.confidence < 0.6;
   return (
-    <div className="rounded-xl bg-card/70 px-3 py-2 ring-1 ring-line" data-testid="transcript">
+    <div className="anim-rise rounded-xl bg-white/70 px-3 py-2 ring-1 ring-line" data-testid="transcript">
       <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[12px] font-semibold text-muted">
         <span>{t.heard}</span>
         <span className="rounded bg-chip px-1.5 py-0.5 text-[11px] font-semibold text-ink" data-testid="lang-tag">

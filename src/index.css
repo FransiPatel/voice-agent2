@@ -106,6 +106,105 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
+/* ---------------- glass ---------------- */
+
+/* top bars: frosted glass pinned to the top; content blurs progressively as it slides under */
+.app-bar {
+  background: rgba(251, 251, 250, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+}
+.app-bar::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 18px; pointer-events: none;
+  background: linear-gradient(rgba(251, 251, 250, 0.7), rgba(251, 251, 250, 0));
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent);
+}
+
+/* bottom dock: a progressive blur + fade behind the glass dock, so cards dissolve instead of showing around it */
+.dock-backdrop { padding-top: 26px; pointer-events: none; }
+.dock-backdrop::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, rgba(251, 251, 250, 0.94) 38%, rgba(251, 251, 250, 0));
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to top, #000 58%, transparent); mask-image: linear-gradient(to top, #000 58%, transparent);
+}
+.dock-backdrop > * { pointer-events: auto; }
+
+/* light glass surface (dock, sheets) */
+.glass {
+  background: rgba(255, 255, 255, 0.66);
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 32px rgba(17, 20, 24, 0.12), 0 0 0 1px rgba(17, 20, 24, 0.05);
+}
+.glass-strong { background: rgba(255, 255, 255, 0.86); }
+/* dark glass (saved bar) */
+.glass-dark {
+  background: rgba(17, 20, 24, 0.8);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 34px rgba(17, 20, 24, 0.3);
+}
+/* hero: soft saffron / blue light behind glass tiles */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 70% at 100% 0%, rgba(232, 89, 12, 0.32), transparent 70%),
+              radial-gradient(55% 60% at 0% 100%, rgba(29, 78, 216, 0.28), transparent 70%);
+}
+.glass-tile {
+  background: rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ---------------- motion (all disabled by prefers-reduced-motion below) ---------------- */
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.anim-rise { animation: rise-in .4s cubic-bezier(.2, .8, .2, 1) both; }
+
+@keyframes pop-in { 0% { opacity: 0; transform: translateY(10px) scale(.94); } 60% { opacity: 1; transform: translateY(-1px) scale(1.015); } 100% { transform: none; } }
+.anim-pop { animation: pop-in .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+.anim-sheet { animation: sheet-up .4s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.anim-fade { animation: fade-in .25s ease-out both; }
+
+/* understood words in the transcript pop in one after another */
+@keyframes mark-pop { 0% { opacity: 0; transform: translateY(4px) scale(.85); } 70% { opacity: 1; transform: scale(1.06); } 100% { transform: none; } }
+.mark-pop { display: inline-block; animation: mark-pop .42s cubic-bezier(.2, .9, .3, 1.2) both; }
+
+/* success: a check that draws itself inside a colour burst */
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.check-draw { stroke-dasharray: 26; stroke-dashoffset: 26; animation: draw .45s .12s ease-out forwards; }
+@keyframes burst { from { transform: scale(.5); opacity: .6; } to { transform: scale(2.6); opacity: 0; } }
+.burst { position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: burst .7s ease-out both; }
+
+/* the phone edge glows in the action's colour when something is saved */
+@keyframes edge-glow {
+  0% { box-shadow: inset 0 0 0 0 transparent; }
+  25% { box-shadow: inset 0 0 0 3px var(--glow), inset 0 0 46px var(--glow); }
+  100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+.edge-glow { position: absolute; inset: 0; z-index: 35; pointer-events: none; border-radius: inherit; animation: edge-glow 1.2s ease-out both; }
+
+/* numbers that just changed get a short lift */
+@keyframes num-bump { 0% { transform: none; } 35% { transform: translateY(-2px) scale(1.04); } 100% { transform: none; } }
+.num-bump { display: inline-block; animation: num-bump .6s cubic-bezier(.2, .9, .3, 1.2); }
+
+/* listening: a moving saffron → blue border around the glass dock */
+@keyframes aurora { to { background-position: 200% 50%; } }
+.listening-aura::before {
+  content: ''; position: absolute; inset: -1.5px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: linear-gradient(90deg, #E8590C, #F59E0B, #1D4ED8, #E8590C); background-size: 200% 100%;
+  animation: aurora 2.2s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+.mic-glow { box-shadow: 0 0 0 6px rgba(232, 89, 12, 0.14), 0 10px 28px rgba(232, 89, 12, 0.45); }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
 /* printable dispute file: only the paper prints */

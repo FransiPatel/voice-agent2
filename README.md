@@ -17,7 +17,10 @@ cd duenote
 docker compose up --build
 ```
 
-Open **http://localhost:8080** in **Google Chrome** and allow the microphone when asked. No `.env` file is needed.
+Open **http://localhost:8080** in **Google Chrome** and allow the microphone when asked.
+
+- **No API keys are required**, and no `.env` file is needed.
+- **Internet is needed to install and build:** `npm ci` (and so the Docker build) downloads SheetJS from `cdn.sheetjs.com`, along with the other packages from the npm registry. Chrome's voice recognition also needs internet at run time.
 
 Without Docker (Node 20+):
 
@@ -34,9 +37,9 @@ Browser speech recognition only works in a **secure context**: `http://localhost
 
 ## Voice support
 
-- **Speech in:** the browser's Web Speech API. Recognition runs in `hi-IN`, which also transcribes Hinglish, Gujarati and Indian English. The parser understands Hindi (Roman and देवनागरी), Gujarati (Roman and ગુજરાતી) and English.
-- **Speech out:** the browser's `speechSynthesis`, in `gu-IN`, `hi-IN` and `en-IN` (it falls back to a Hindi voice if no Gujarati voice is installed).
-- Works best in **Chrome** (desktop or Android). Chrome's recognition needs an **internet connection**.
+- **Voice input** uses the browser **Web Speech API in `hi-IN` mode**. It needs **Chrome** (desktop or Android) and an **internet connection**. Speak in Hindi/Hinglish or Indian English.
+- **Gujarati input works by typing**, in Roman ("Bhavani Textiles na 20,000 aavya") or ગુજરાતી script. Voice recognition is not set to Gujarati.
+- **Replies** are shown and spoken in **Gujarati, Hindi or English** (browser `speechSynthesis`, `gu-IN` / `hi-IN` / `en-IN`), matching the language you used. If no Gujarati voice is installed, a Hindi voice reads Gujarati replies.
 - **Typing fallback for everything:** the keyboard button types the same sentences, and every step also has tap buttons and a keypad.
 - Money is never saved without an explicit "haan / haa / yes" or a Confirm tap.
 
@@ -44,23 +47,25 @@ Browser speech recognition only works in a **secure context**: `http://localhost
 
 The demo clock starts on **Wed 25 Nov 2026**. The **+1 day** button is in the Demo panel: beside the phone on desktop, or under Settings → Demo panel on a phone. The **Play guided demo** button there runs a similar flow automatically.
 
+Speak the Hindi or English sentences, or type any of them. Type the Gujarati ones (keyboard button in the dock).
+
 1. **Import the sample:** Settings (⚙) → *Import from Tally / Excel / CSV* → choose [`samples/duenote-sample.csv`](samples/duenote-sample.csv). The preview shows 8 buyers, 10 bills and ₹4,85,000. Choose **Replace current data**.
 2. **Who owes today?**
 
-   | Hindi | Gujarati | English |
+   | Hindi | Gujarati (type) | English |
    |---|---|---|
    | Aaj kiska paisa baaki hai? | Aaje konu baki che? / આજે કોનું બાકી છે? | Who owes me money today? |
 
 3. **New sale by voice**, then say "Haan / Haa / Yes" to confirm:
 
-   | Hindi | Gujarati | English |
+   | Hindi | Gujarati (type) | English |
    |---|---|---|
    | Sharma Hardware ko 40,000 ka maal diya, 30 din ka credit. | Bhavani Textiles ne 40,000 no maal aapyo, 30 divas nu udhar. | Sold goods worth 40,000 to Pinto Enterprises, 30 days credit. |
 
 4. **Remind on WhatsApp:** "Sharma Hardware ko reminder bhejo." / "Bhavani Textiles ne reminder mokalo." / "Send a reminder to Pinto Enterprises." Then **Approve** → **Send on WhatsApp**. WhatsApp opens with the message ready and you press Send there. The timeline logs it as *Opened in WhatsApp*.
 5. **Buyer replied:** open the buyer (tap the card → *Full details*) → **Buyer replied** → type or speak the reply → **Next** → **Confirm**.
 
-   | Hindi | Gujarati | English |
+   | Hindi | Gujarati (type) | English |
    |---|---|---|
    | Kal tak payment kar denge. | Kale payment kari daish. | We will pay tomorrow. |
 
@@ -112,7 +117,7 @@ Exporting from your app (each tile on the import screen has the same hint): Tall
 | Parsing of Hindi / Gujarati / English sentences | Delivery or read receipts (status is only "Opened in WhatsApp") |
 | Ledger: bills, payments (oldest bill first), balances | Payment verification (UPI / bank) |
 | Promises, broken-promise detection, dispute-ready status | Server sync, multi-device, logins |
-| Evidence file (printable / Save as PDF) | Writing data back into Tally or other apps |
+| Evidence file (printable / Save as PDF) | Tally write-back (nothing is written into Tally or other apps) |
 | CSV / XLSX import with preview | |
 | `wa.me` WhatsApp links with the buyer's number and message | |
 | Payments export as a Tally-style CSV that you import by hand | |
@@ -162,4 +167,4 @@ React 19 + TypeScript + Vite 6 + Tailwind CSS 4, Vitest for tests, and nginx (Do
 | `samples/`, `public/samples/` | Import samples (the `public` copy is what the app links to) |
 | `Dockerfile`, `nginx.conf`, `docker-compose.yml` | Production image: Node 20 builds, nginx 1.27 serves `dist/` with SPA fallback |
 
-`munshi-pwa/`, `legacy/` and `prototype/` are earlier, separate prototypes. They are not part of this app or its Docker image.
+`munshi-pwa/` is an earlier, separate prototype. It is not part of this app or its Docker image.

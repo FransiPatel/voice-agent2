@@ -5,7 +5,5 @@ dist
 .env
 .env.*
 !.env.example
-# separate apps / old prototypes, not part of the DueNote build
+# separate earlier prototype, not part of the DueNote build
 munshi-pwa
-legacy
-prototype

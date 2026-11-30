@@ -96,7 +96,7 @@ const en = {
   noPhone: 'No phone number saved — WhatsApp will ask you to pick the contact.',
   /* buyer replied */
   buyerReplied: 'Buyer replied',
-  replyHint: 'Type or speak what the buyer said, e.g. “Friday tak payment kar denge”.',
+  replyHint: 'Type or speak what the buyer said, e.g. “We will pay by Friday”.',
   replyPlaceholder: 'Buyer’s reply…',
   speakReply: 'Speak',
   /* phone */
@@ -557,10 +557,10 @@ export const strings = (l: Lang): Strings => PACKS[l];
 
 /** Sentences the owner can tap under "Examples". They are the same ones the guided demo speaks, so they are known to work. */
 export const EXAMPLE_PHRASES: string[] = [
-  'Aaj kiska paisa baaki hai?',
-  'Gupta Traders ko 40,000 ka maal diya, 30 din ka credit.',
-  'Krishna Auto Parts ko reminder bhejo.',
-  'Shree Packaging na 42,000 aavya.',
+  'Who owes me money today?',
+  'Sold goods worth 40,000 to Gupta Traders, 30 days credit.',
+  'Send a reminder to Gupta Traders.',
+  'Received 20,000 from Shree Packaging.',
 ];
 
 const WD = {
